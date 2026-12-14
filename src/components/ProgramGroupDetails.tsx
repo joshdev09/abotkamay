@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ArrowIcon } from "@/components/ArrowIcon";
 import { ChannelBadge } from "@/components/ChannelBadge";
 import { getProgramText } from "@/data/landing-copy";
 import {
@@ -60,7 +61,7 @@ function ProgramRequirements({
   return (
     <article
       aria-labelledby={`${program.slug}-title`}
-      className="grid gap-x-12 gap-y-6 rounded-3xl bg-white p-5 sm:p-8 lg:grid-cols-2"
+      className="grid grid-cols-1 gap-x-12 gap-y-6 rounded-3xl bg-white p-5 sm:p-8 lg:grid-cols-2"
     >
       <div className="flex flex-col items-start">
         <h2
@@ -111,7 +112,7 @@ function ProgramRequirements({
                 <path d="M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7z" />
                 <path d="M14 3v4h4" />
               </svg>
-              {requirement.title}
+              <span className="min-w-0">{requirement.title}</span>
             </li>
           ))}
         </ul>
@@ -139,17 +140,17 @@ export function ProgramGroupDetails({ slug }: { slug: string }) {
 
   return (
     <div className="bg-paper text-ink">
-      <header className="mx-auto w-full max-w-7xl px-4 pt-24 pb-12 sm:px-8 sm:pt-32 sm:pb-16 lg:px-12">
+      <header className="mx-auto w-full max-w-7xl px-4 pt-24 max-[21rem]:pt-32 pb-12 sm:px-8 sm:pt-32 sm:pb-16 lg:px-12">
         <Link
           href="/"
-          className="inline-flex min-h-12 items-center gap-2 rounded-lg text-base font-medium text-primary transition-colors duration-200 hover:text-primary-deep"
+          className="group inline-flex min-h-12 items-center gap-2 rounded-lg text-base font-medium text-primary transition-colors duration-200 hover:text-primary-deep"
         >
-          <span aria-hidden="true">&larr;</span>
+          <ArrowIcon direction="left" />
           {copy.back}
         </Link>
 
         <div className="mt-4 flex items-start justify-between gap-6 sm:mt-6">
-          <h1 className="max-w-[20ch] font-display text-[clamp(2.25rem,5vw,4rem)] leading-[1.08] tracking-[-0.015em] text-balance">
+          <h1 className="max-w-[20ch] font-display text-[clamp(min(2.25rem,11vw),5vw,4rem)] leading-[1.08] tracking-[-0.015em] text-balance">
             {text.title}
           </h1>
           <span
@@ -175,7 +176,7 @@ export function ProgramGroupDetails({ slug }: { slug: string }) {
       <div className={info.group === "national" ? "bg-sky" : "bg-sun"}>
         <div className="mx-auto w-full max-w-7xl space-y-5 px-4 py-10 sm:px-8 sm:py-16 lg:px-12">
           {copy.languageNote && (
-            <p className="text-base text-ink-soft">{copy.languageNote}</p>
+            <p className="max-w-[60ch] text-base text-ink-soft">{copy.languageNote}</p>
           )}
           {getGroupPrograms(info.group).map((program) => (
             <ProgramRequirements

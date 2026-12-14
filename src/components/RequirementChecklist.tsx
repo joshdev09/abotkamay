@@ -1,13 +1,14 @@
 "use client";
 
 import { useMemo, useRef, useSyncExternalStore } from "react";
+import { DocumentPreCheck } from "@/components/DocumentPreCheck";
+import { PROGRAM_PAGE_COPY } from "@/data/program-page-copy";
 import type { RequirementItem } from "@/data/programs";
+import { useLanguage } from "@/lib/language";
 
 interface RequirementChecklistProps {
   programSlug: string;
   requirements: RequirementItem[];
-  /** Heading of the section to visit once every document is ready. */
-  nextStepLabel: string;
   className: string;
   headingClassName: string;
 }
@@ -60,10 +61,10 @@ function parseIds(raw: string): string[] {
 export function RequirementChecklist({
   programSlug,
   requirements,
-  nextStepLabel,
   className,
   headingClassName,
 }: RequirementChecklistProps) {
+  const copy = PROGRAM_PAGE_COPY[useLanguage()];
   const storageKey = `abotkamay:checklist:${programSlug}`;
   const listRef = useRef<HTMLUListElement>(null);
 
@@ -116,17 +117,21 @@ export function RequirementChecklist({
   return (
     <div className={className}>
       <div className="md:sticky md:top-28 md:self-start">
-        <h2 id="checklist-heading" className={headingClassName}>
-          Zero <span className="whitespace-nowrap">pabalik-balik</span> checklist
+        <h2 id={`${programSlug}-checklist-heading`} className={headingClassName}>
+          {copy.checklistHeading}
         </h2>
         <p className="mt-4 max-w-[40ch] text-lg leading-relaxed text-ink">
-          Have every document ready before you apply, so you avoid repeat trips.
-          Your ticks are saved on this device.
+          {copy.checklistIntro}
         </p>
+        {copy.documentLanguageNote && (
+          <p className="mt-3 max-w-[44ch] text-base leading-relaxed text-ink">
+            {copy.documentLanguageNote}
+          </p>
+        )}
         <p role="status" className="mt-6 font-display text-2xl text-ink sm:text-3xl">
           {allReady
-            ? `All ${totalCount} documents ready`
-            : `${checkedCount} of ${totalCount} documents ready`}
+            ? copy.allReady(totalCount)
+            : copy.someReady(checkedCount, totalCount)}
         </p>
       </div>
 
@@ -138,35 +143,48 @@ export function RequirementChecklist({
           {requirements.map((item) => {
             const isChecked = checkedIds.has(item.id);
             return (
-              <li key={item.id}>
+              <li
+                key={item.id}
+                className={`grid grid-cols-1 transition-colors duration-200 xl:grid-cols-[minmax(0,1fr)_auto] ${
+                  isChecked
+                    ? "bg-primary-tint"
+                    : "has-[label:hover]:bg-primary-tint/60"
+                }`}
+              >
                 <label
-                  className={`flex cursor-pointer items-start gap-4 p-5 transition-colors duration-200 has-[:focus-visible]:outline-3 has-[:focus-visible]:-outline-offset-3 has-[:focus-visible]:outline-primary sm:gap-5 sm:px-8 sm:py-6 ${
-                    isChecked ? "bg-primary-tint" : "hover:bg-primary-tint/60"
-                  }`}
+                  className="flex cursor-pointer items-start gap-4 p-5 has-[:focus-visible]:outline-3 has-[:focus-visible]:-outline-offset-3 has-[:focus-visible]:outline-primary sm:gap-5 sm:px-8 sm:py-6"
                 >
                   <input
                     type="checkbox"
                     checked={isChecked}
                     onChange={() => toggleItem(item.id)}
-                    aria-labelledby={`${item.id}-title`}
-                    aria-describedby={`${item.id}-meaning`}
+                    aria-labelledby={`${programSlug}-${item.id}-title`}
+                    aria-describedby={`${programSlug}-${item.id}-meaning`}
                     className="h-7 w-7 shrink-0 cursor-pointer accent-primary focus-visible:outline-none!"
                   />
-                  <span>
+                  <span className="min-w-0">
                     <span
-                      id={`${item.id}-title`}
+                      id={`${programSlug}-${item.id}-title`}
+                      lang="en"
                       className="block text-xl leading-snug font-medium text-ink"
                     >
                       {item.title}
                     </span>
                     <span
-                      id={`${item.id}-meaning`}
+                      id={`${programSlug}-${item.id}-meaning`}
                       className="mt-1.5 block max-w-[60ch] text-lg leading-relaxed text-ink-soft"
                     >
                       {item.plainMeaning}
                     </span>
                   </span>
                 </label>
+                {item.preCheck && (
+                  <DocumentPreCheck
+                    id={`${programSlug}-${item.id}-precheck`}
+                    titleId={`${programSlug}-${item.id}-title`}
+                    rule={item.preCheck}
+                  />
+                )}
               </li>
             );
           })}
@@ -176,10 +194,10 @@ export function RequirementChecklist({
         <div className="mt-4 flex min-h-12 flex-wrap items-center gap-x-6 gap-y-2">
           {allReady && (
             <a
-              href="#contact"
+              href={`#${programSlug}-details`}
               className="inline-flex min-h-12 items-center justify-center rounded-full bg-primary px-6 py-3 text-base font-medium text-white transition-colors duration-200 hover:bg-primary-deep"
             >
-              Next: {nextStepLabel.toLowerCase()}
+              {copy.nextDetails}
             </a>
           )}
           {checkedCount > 0 && (
@@ -188,7 +206,7 @@ export function RequirementChecklist({
               onClick={resetChecklist}
               className="inline-flex min-h-12 cursor-pointer items-center text-base font-medium text-ink underline underline-offset-4 hover:text-primary-deep"
             >
-              Clear all ticks
+              {copy.clearTicks}
             </button>
           )}
         </div>

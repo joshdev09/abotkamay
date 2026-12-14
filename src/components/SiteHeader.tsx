@@ -74,7 +74,7 @@ function LanguageToggle() {
           lang={id}
           aria-pressed={language === id}
           onClick={() => setLanguage(id)}
-          className={`relative min-h-12 cursor-pointer rounded-full px-3 text-[0.9375rem] font-medium transition-colors duration-200 sm:px-4 ${
+          className={`relative min-h-12 cursor-pointer rounded-full px-2.5 text-base font-medium min-[22.5rem]:px-3 transition-colors duration-200 sm:px-4 ${
             language === id ? "text-ink" : "text-ink-soft hover:text-ink"
           }`}
         >
@@ -85,7 +85,7 @@ function LanguageToggle() {
   );
 }
 
-/** Program pages and the 404 page are English only, so they have no language switch. */
+/** The 404 page is English only, so it has no language switch. */
 export function PageHeader({ showLanguages }: { showLanguages: boolean }) {
   const { atTop, hidden } = useScrollHeader();
 
@@ -95,7 +95,7 @@ export function PageHeader({ showLanguages }: { showLanguages: boolean }) {
         hidden ? "-translate-y-full" : "translate-y-0"
       } ${atTop ? "bg-transparent" : "bg-paper"}`}
     >
-      <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-3 px-4 py-2 sm:px-8 sm:py-4 lg:px-12">
+      <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-x-3 px-4 py-2 sm:px-8 sm:py-4 lg:px-12">
         <Link
           href="/"
           className="inline-flex min-h-12 items-center rounded-lg font-display text-[1.375rem] leading-none whitespace-nowrap text-ink transition-colors duration-200 hover:text-primary sm:text-2xl"

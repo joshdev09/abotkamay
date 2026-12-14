@@ -19,7 +19,6 @@ interface LandingCopy {
   filterDetails: Record<QuickFilterId, string>;
   programCount: (count: number) => string;
   showing: (count: number, query: string) => string;
-  detailLanguageNote: string | null;
   emptyHeading: string;
   emptyBody: string;
   showAll: string;
@@ -74,7 +73,6 @@ export const LANDING_COPY: Record<Language, LandingCopy> = {
         ? `Showing ${programs} matching “${query}”`
         : `Showing ${programs}`;
     },
-    detailLanguageNote: null,
     emptyHeading: "No matching assistance programs found",
     emptyBody:
       "Try another keyword like “hospital bill”, “Viber”, “email”, or “LBC”, or show every program.",
@@ -127,7 +125,6 @@ export const LANDING_COPY: Record<Language, LandingCopy> = {
       query
         ? `${count} programa ng tulong medikal ang tugma sa “${query}”`
         : `${count} programa ng tulong medikal`,
-    detailLanguageNote: "Nasa Ingles pa ang buong detalye ng bawat programa.",
     emptyHeading: "Walang nahanap na tugmang programa",
     emptyBody:
       "Sumubok ng ibang salita tulad ng “ospital”, “Viber”, “email”, o “LBC”, o ipakita ang lahat ng programa.",

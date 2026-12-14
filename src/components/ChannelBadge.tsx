@@ -62,8 +62,25 @@ function ChannelIcon({ channel }: { channel: SubmissionChannel }) {
           <path d="M12 22V12" />
         </svg>
       );
-    case "Online Portal":
     case "Walk-In":
+      return (
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="h-4 w-4 shrink-0"
+        >
+          <circle cx="13" cy="4" r="1.5" />
+          <path d="m7 21 3-4" />
+          <path d="m16 21-2-4-3-3 1-6" />
+          <path d="m6 12 2-3 4-1 3 3 3 1" />
+        </svg>
+      );
+    case "Online Portal":
       return null;
   }
 }
@@ -71,7 +88,7 @@ function ChannelIcon({ channel }: { channel: SubmissionChannel }) {
 export function ChannelBadge({ channel }: ChannelBadgeProps) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-semibold ${CHANNEL_STYLES[channel]}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-base font-semibold ${CHANNEL_STYLES[channel]}`}
     >
       <ChannelIcon channel={channel} />
       <span>{channel}</span>

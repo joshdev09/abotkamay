@@ -7,10 +7,21 @@ export type SubmissionChannel =
   | "Courier / LBC"
   | "Walk-In";
 
+export type PreCheckDocument = "medical" | "indigency" | "bill";
+
+/** Lets people check a photo of this document on their own device first. */
+export interface PreCheckRule {
+  /** Kinds of document this requirement accepts. */
+  documents: PreCheckDocument[];
+  /** Only when the agency itself publishes an age limit. Never guess one. */
+  maxAgeMonths?: number;
+}
+
 export interface RequirementItem {
   id: string;
   title: string;
   plainMeaning: string;
+  preCheck?: PreCheckRule;
 }
 
 export interface ApplicationStep {
@@ -47,11 +58,8 @@ export interface AssistanceProgram {
   filterChannels: Array<"online-email-viber" | "walk-in-courier">;
   searchKeywords: string[];
   contacts: CopyableContact[];
-  messageTemplate?: {
-    title: string;
-    description: string;
-    text: string;
-  };
+  /** The message this office expects. The patient details form fills in each [blank]. */
+  messageTemplate?: string;
   officialLinks: OfficialLink[];
   requirements: RequirementItem[];
   steps: ApplicationStep[];
@@ -87,18 +95,21 @@ const STANDARD_GL_REQUIREMENTS: RequirementItem[] = [
     title: "Medical Certificate or Clinical Abstract",
     plainMeaning:
       "A written medical summary signed by your attending doctor stating the diagnosis and treatment needed, including the doctor's PRC license number.",
+    preCheck: { documents: ["medical"] },
   },
   {
     id: "hospital-bill-quotation",
     title: "Hospital Bill (SOA) or Official Cost Quotation",
     plainMeaning:
       "The hospital Statement of Account (SOA) showing your unpaid balance after PhilHealth, or a price quotation from the clinic, lab, or pharmacy.",
+    preCheck: { documents: ["bill"] },
   },
   {
     id: "certificate-of-indigency",
     title: "Barangay Certificate of Indigency",
     plainMeaning:
       "A free certificate from your Barangay Hall stating that the patient and family need financial assistance for medical expenses.",
+    preCheck: { documents: ["indigency"] },
   },
   {
     id: "valid-ids",
@@ -108,34 +119,25 @@ const STANDARD_GL_REQUIREMENTS: RequirementItem[] = [
   },
 ];
 
-function buildEmailGlTemplate(recipientTitle: string): {
-  title: string;
-  description: string;
-  text: string;
-} {
-  return {
-    title: "Patient Details Email Template",
-    description:
-      "Copy and fill in these patient details before sending your scanned PDFs or photos by email.",
-    text: `Subject: Request for Medical Assistance (Guarantee Letter) – [Patient Full Name]
+function buildEmailGlTemplate(recipientTitle: string): string {
+  return `Subject: Request for Medical Assistance (Guarantee Letter) – [Patient Full Name]
 
 Dear ${recipientTitle},
 
 I am writing to respectfully request medical assistance for the patient below:
 
-- Patient Full Name: [Full Name]
-- Date of Birth / Age: [Month Day, Year / Age]
-- Complete Home Address: [House No., Street, Barangay, City/Municipality, Province]
-- Mobile Number: [09XX-XXX-XXXX]
-- Email Address: [Your Email]
-- Diagnosis / Medical Need: [e.g., Hospital confinement / Dialysis / Lab test / Chemotherapy]
-- Hospital or Clinic Name: [Full Hospital Name]
-- Total Amount Requested / Remaining Bill: [PHP Amount]
+Patient Full Name: [Full Name]
+Date of Birth / Age: [Month Day, Year / Age]
+Complete Home Address: [House No., Street, Barangay, City/Municipality, Province]
+Mobile Number: [09XX-XXX-XXXX]
+Email Address: [Your Email]
+Diagnosis / Medical Need: [e.g., Hospital confinement / Dialysis / Lab test / Chemotherapy]
+Hospital or Clinic Name: [Full Hospital Name]
+Total Amount Requested / Remaining Bill: [PHP Amount]
 
 Attached are the Request Letter, Medical Abstract/Certificate, Hospital Bill/Quotation, Barangay Certificate of Indigency, and Valid IDs.
 
-Thank you very much.`,
-  };
+Thank you very much.`;
 }
 
 function buildEmailGlSteps(
@@ -164,7 +166,7 @@ function buildEmailGlSteps(
     {
       stepNumber: 4,
       title: `Email your packet to ${emailAddress}`,
-      description: `Use the template above to send your patient details and attached requirements to ${officeLabel} (${emailAddress}).`,
+      description: `Use the email above to send your patient details and attached requirements to ${officeLabel} (${emailAddress}).`,
     },
     {
       stepNumber: 5,
@@ -232,12 +234,14 @@ export const PROGRAMS: AssistanceProgram[] = [
         title: "Medical Certificate or Clinical Abstract",
         plainMeaning:
           "A doctor's written summary of the patient's illness and treatment plan, signed with the doctor's PRC license number.",
+        preCheck: { documents: ["medical"] },
       },
       {
         id: "doh-soa",
         title: "Official Quotation or Hospital Bill (SOA)",
         plainMeaning:
           "Statement of Account (SOA) showing your remaining balance after PhilHealth, or an official price quote for labs or medicines.",
+        preCheck: { documents: ["bill"] },
       },
       {
         id: "doh-ids",
@@ -250,6 +254,7 @@ export const PROGRAMS: AssistanceProgram[] = [
         title: "Barangay Certificate of Indigency",
         plainMeaning:
           "A free certificate from your Barangay Hall confirming the family needs financial assistance for medical care.",
+        preCheck: { documents: ["indigency"] },
       },
     ],
     steps: [
@@ -357,6 +362,7 @@ export const PROGRAMS: AssistanceProgram[] = [
         title: "Medical Abstract, Billing Statement, Prescriptions, or Lab Quotes",
         plainMeaning:
           "Signed doctor's Medical Abstract and Hospital Billing Statement (SOA), or prescriptions and lab quotations depending on your treatment.",
+        preCheck: { documents: ["medical", "bill"] },
       },
       {
         id: "pcso-pdf-limit",
@@ -452,12 +458,16 @@ export const PROGRAMS: AssistanceProgram[] = [
         title: "Medical Certificate or Clinical Abstract",
         plainMeaning:
           "Recent doctor-signed medical summary showing the diagnosis and physician's PRC license number.",
+        // DSWD Field Offices I, VIII and X publish a 3-month limit for medical documents:
+        // https://fo1.dswd.gov.ph/programs/frontline-services/assistance-to-individuals-in-crisis-situations/
+        preCheck: { documents: ["medical"], maxAgeMonths: 3 },
       },
       {
         id: "dswd-bill-quote",
         title: "Hospital Bill (SOA) or Lab / Medicine Quotation",
         plainMeaning:
           "Itemized Statement of Account (SOA) for hospital confinement, or an official lab/pharmacy quotation for outpatient needs.",
+        preCheck: { documents: ["bill"] },
       },
       {
         id: "dswd-ids",
@@ -470,6 +480,7 @@ export const PROGRAMS: AssistanceProgram[] = [
         title: "Barangay Certificate of Indigency",
         plainMeaning:
           "Proof from your Barangay Hall confirming residence and financial need for medical assistance.",
+        preCheck: { documents: ["indigency"] },
       },
     ],
     steps: [
@@ -648,22 +659,17 @@ export const PROGRAMS: AssistanceProgram[] = [
         copyLabel: "Copy Viber Number",
       },
     ],
-    messageTemplate: {
-      title: "Required Viber Patient Details Template",
-      description:
-        "Copy this exact checklist of patient details, fill in your info, and paste it into your Viber message.",
-      text: `Good day! Requesting medical assistance (Guarantee Letter) from the Office of Sen. Joel Villanueva:
+    messageTemplate: `Good day! Requesting medical assistance (Guarantee Letter) from the Office of Sen. Joel Villanueva:
 
-- Full Name of Patient: [Full Name]
-- Birthday: [Month Day, Year]
-- Address: [Complete Address]
-- Cellphone Number: [09XX-XXX-XXXX]
-- Email Address: [Your Email]
-- Diagnosis: [Patient Diagnosis]
-- Hospital Bill Amount: [PHP Amount]
+Full Name of Patient: [Full Name]
+Birthday: [Month Day, Year]
+Address: [Complete Address]
+Cellphone Number: [09XX-XXX-XXXX]
+Email Address: [Your Email]
+Diagnosis: [Patient Diagnosis]
+Hospital Bill Amount: [PHP Amount]
 
 Attached are the Hospital Bill, Medical Certificate, Social Case Study, Patient's Valid ID, and Relative's Valid ID with 3 signatures.`,
-    },
     officialLinks: [],
     requirements: [
       {
@@ -671,12 +677,14 @@ Attached are the Hospital Bill, Medical Certificate, Social Case Study, Patient'
         title: "Hospital Bill (Statement of Account)",
         plainMeaning:
           "Official hospital billing statement showing the patient's unpaid hospital balance.",
+        preCheck: { documents: ["bill"] },
       },
       {
         id: "jv-med-cert",
         title: "Medical Certificate",
         plainMeaning:
           "Signed medical summary from your doctor stating the diagnosis and license number.",
+        preCheck: { documents: ["medical"] },
       },
       {
         id: "jv-case-study",
@@ -712,9 +720,9 @@ Attached are the Hospital Bill, Medical Certificate, Social Case Study, Patient'
       },
       {
         stepNumber: 3,
-        title: "Copy the patient details template",
+        title: "Fill in the patient details",
         description:
-          "Tap Copy Message Template above and fill in the patient's full name, birthday, address, cellphone number, email, diagnosis, and hospital bill amount.",
+          "Fill in the patient's full name, birthday, address, cellphone number, email, diagnosis, and hospital bill amount in the form above, then tap Copy message.",
       },
       {
         stepNumber: 4,
@@ -813,18 +821,21 @@ Attached are the Hospital Bill, Medical Certificate, Social Case Study, Patient'
         title: "Medical Abstract",
         plainMeaning:
           "Signed summary from your attending doctor explaining the patient's diagnosis and treatment.",
+        preCheck: { documents: ["medical"] },
       },
       {
         id: "bg-hospital-bill",
         title: "Hospital Bill (Statement of Account)",
         plainMeaning:
           "Updated hospital bill showing the remaining balance to be covered.",
+        preCheck: { documents: ["bill"] },
       },
       {
         id: "bg-indigency",
         title: "Certificate of Indigency",
         plainMeaning:
           "Free certificate from your Barangay Hall confirming financial need for medical assistance.",
+        preCheck: { documents: ["indigency"] },
       },
       {
         id: "bg-ids",
@@ -916,12 +927,14 @@ Attached are the Hospital Bill, Medical Certificate, Social Case Study, Patient'
         title: "Hospital Bill (Preferably Final Billing)",
         plainMeaning:
           "Your official Statement of Account (SOA)—preferably the final billing statement after PhilHealth and senior/PWD discounts.",
+        preCheck: { documents: ["bill"] },
       },
       {
         id: "cb-med-cert",
         title: "Medical Certificate",
         plainMeaning:
           "Doctor-signed Medical Certificate or Clinical Abstract showing diagnosis and PRC license number.",
+        preCheck: { documents: ["medical"] },
       },
       {
         id: "cb-case-study",

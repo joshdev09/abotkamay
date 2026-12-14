@@ -8,7 +8,7 @@ export default function NotFound() {
       className="min-h-[70svh] bg-paper text-ink"
     >
       <div className="mx-auto w-full max-w-7xl px-4 pt-32 pb-16 sm:px-8 sm:pt-44 sm:pb-24 lg:px-12">
-        <h1 className="max-w-[18ch] font-display text-[clamp(2.25rem,5vw,4rem)] leading-[1.08] tracking-[-0.015em] text-balance">
+        <h1 className="max-w-[18ch] font-display text-[clamp(min(2.25rem,13vw),5vw,4rem)] leading-[1.08] tracking-[-0.015em] text-balance">
           We can’t find that page.
         </h1>
         <p className="mt-5 max-w-[50ch] text-lg leading-relaxed text-ink-soft">

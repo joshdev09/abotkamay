@@ -40,7 +40,7 @@ export function useLanguage(): Language {
 }
 
 /**
- * For translated pages: also sets <html lang>. Program pages are English only,
+ * For translated pages: also sets <html lang>. The 404 page is English only,
  * so the document language goes back to English on leaving.
  */
 export function useDocumentLanguage(): Language {

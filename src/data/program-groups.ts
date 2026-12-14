@@ -1,5 +1,6 @@
 import {
   PROGRAMS,
+  getProgramBySlug,
   type AssistanceProgram,
   type ProgramGroup,
 } from "@/data/programs";
@@ -109,10 +110,12 @@ export function getGroupPath(info: ProgramGroupInfo): string {
   return `/assistance/${info.slug}`;
 }
 
-/** The landing page and group pages follow the language toggle. */
+/** Every page except the 404 page follows the language toggle. */
 export function isTranslatedPath(pathname: string): boolean {
+  const programSlug = /^\/programs\/([^/]+)$/.exec(pathname)?.[1];
   return (
     pathname === "/" ||
+    (programSlug !== undefined && getProgramBySlug(programSlug) !== undefined) ||
     PROGRAM_GROUPS.some((info) => getGroupPath(info) === pathname)
   );
 }

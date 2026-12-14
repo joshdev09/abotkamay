@@ -1,11 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { PROGRAM_PAGE_COPY } from "@/data/program-page-copy";
+import { useLanguage } from "@/lib/language";
 
 interface CopyButtonProps {
   textToCopy: string;
   label: string;
-  copiedLabel?: string;
+  /** Return false to stop the copy, such as when a form still has mistakes. */
+  canCopy?: () => boolean;
 }
 
 function copyWithSelection(text: string): boolean {
@@ -30,11 +33,8 @@ function copyWithSelection(text: string): boolean {
   }
 }
 
-export function CopyButton({
-  textToCopy,
-  label,
-  copiedLabel = "Copied!",
-}: CopyButtonProps) {
+export function CopyButton({ textToCopy, label, canCopy }: CopyButtonProps) {
+  const copy = PROGRAM_PAGE_COPY[useLanguage()];
   const [status, setStatus] = useState<"idle" | "copied" | "error">("idle");
 
   useEffect(() => {
@@ -50,6 +50,9 @@ export function CopyButton({
   }, [status]);
 
   const handleCopy = async () => {
+    if (canCopy && !canCopy()) {
+      return;
+    }
     try {
       await navigator.clipboard.writeText(textToCopy);
       setStatus("copied");
@@ -100,17 +103,17 @@ export function CopyButton({
         )}
         <span>
           {status === "copied"
-            ? copiedLabel
+            ? copy.copied
             : status === "error"
-              ? "Copy it by hand"
+              ? copy.copyFailed
               : label}
         </span>
       </button>
       <span className="sr-only" aria-live="polite">
         {status === "copied"
-          ? `${copiedLabel} Copied to clipboard.`
+          ? copy.copiedAnnouncement
           : status === "error"
-            ? "Could not copy automatically. Please copy manually."
+            ? copy.copyFailedAnnouncement
             : ""}
       </span>
     </div>

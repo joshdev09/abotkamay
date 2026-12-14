@@ -43,7 +43,7 @@ export function ReachSection({
   return (
     <section
       aria-labelledby="reach-heading"
-      className="relative grid content-start items-start gap-10 overflow-x-clip bg-white py-16 md:min-h-[min(100svh,56rem)] md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-12 md:py-24 lg:gap-16"
+      className="relative grid grid-cols-1 content-start items-start gap-10 overflow-x-clip bg-white py-16 md:min-h-[min(100svh,56rem)] md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-12 md:py-24 lg:gap-16"
     >
       <div
         ref={handRef}

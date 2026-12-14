@@ -50,7 +50,7 @@ Use the Tailwind names in components, not raw hex values.
 * **Contrast:** `ink`, `ink-soft`, `primary`, and `primary-deep` all pass 4.5:1 on white, `paper`, `sky`, `sun`, and `primary-tint`. The lowest pair is `primary` on `sky` at 5.71:1. Never use sky or sun as a text color on a light background.
 * **Hairlines:** `ink` at 10–15% opacity. The search field uses a 1px border of `ink` at 50%.
 * **Checked checklist rows:** `primary-tint` background with a `primary` checkbox. The text keeps its color and is never struck through.
-* **Channel badges:** each channel has its own tint in `ChannelBadge.tsx` (Email indigo, Viber purple, Courier plain white). Indigo and purple are the only colors allowed outside the table. Walk-In and Online Portal badges are text only; the others keep their icon.
+* **Channel badges:** each channel has its own tint in `ChannelBadge.tsx` (Email indigo, Viber purple, Courier plain white). Indigo and purple are the only colors allowed outside the table. The Online Portal badge is text only; the others have an icon.
 
 ---
 
@@ -63,7 +63,7 @@ Use the Tailwind names in components, not raw hex values.
 2. **Interface: Geist (`font-sans`).** Everything else.
    * *Landing subheadline:* centered, `ink-soft`, 18px on mobile and 20px on larger screens, max-width 50ch.
    * *Program titles:* medium or semibold, 20px–24px.
-   * *Body text:* 16px–18px, line-height about 1.6. Never drop body text below 16px on any page. Only the channel badge is smaller (14px).
+   * *Body text:* 16px–18px, line-height about 1.6. Never drop body text below 16px on any page. This includes the channel badge and the language switch. Never set a fixed pixel size on `html`, so text follows the size people choose in their browser. Keep paragraphs to about 60 characters a line.
 3. Do not add small uppercase labels above headings, and do not highlight single words in a headline.
 
 ---
@@ -118,7 +118,7 @@ Sky section.
 The same content on every page. Three columns from 768px, stacked on phones. No link lists.
 
 1. *Brand:* the logo beside the wordmark in the display serif, with a one-sentence description. The logo is two cupped hands (`sky` and white) holding the `sun` on a rounded `ink` tile. Use only these colors.
-2. *Our team:* the members' names, one per line.
+2. *Our team:* the members' full names, one per line and never wrapped.
 3. *Before you go:* the reminder to confirm documents with the hospital or agency.
 
 ---
@@ -137,20 +137,38 @@ One page for each group (ProgramGroupDetails.tsx), in both languages: `/assistan
 
 ## 7. Single-Program Page (/programs/[slug])
 
-The same wordmark header, footer, container, type, and flat full-width sections as the landing page. English only, so the header has no language switch. No nested boxes, no shadows, and no repeated status pills.
+The same header, footer, container, type, and flat full-width sections as the landing page. The page follows the English and Filipino switch in the header. No nested boxes, no shadows, and no repeated status pills.
 
-The sections follow the order people need them: check the hospital, prepare the documents, find where to send them, then follow the steps. From 768px, the checklist, contacts, and steps put the heading on the left and the content on the right.
+The sections follow the order people need them: check the hospital, prepare the documents, fill in the patient details, find where to send them, then follow the steps. From 768px, the checklist, contacts, and steps put the heading on the left and the content on the right.
 
-1. *Header on `paper`:* "Back to all programs" link, title (<h1>), agency in `primary`, official name, and overview. Beside it from 1024px, between hairlines: **Check first** (hospital notes) and **How to submit** (with the channel badge).
-2. *Requirements checklist (RequirementChecklist.tsx):* the main part of the page, on sky for National Programs or sun for Guarantee Letters. One white `rounded-3xl` panel with hairlines between the rows.
+1. *Header on `paper`:* "Back to all programs" link with the same bold arrow pointing left (`ArrowIcon.tsx`), title (<h1>), agency in `primary`, official name, and overview. Beside it from 1024px, between hairlines: **Check first** (hospital notes) and **How to submit** (with the channel badge).
+2. *Checklist (RequirementChecklist.tsx):* the heading is simply "Checklist". It is the main part of the page, on sky for National Programs or sun for Guarantee Letters. One white `rounded-3xl` panel with hairlines between the rows.
    * The whole row is the tap target, with a 28px checkbox. Ticks are saved on the device.
    * "x of y documents ready" is in the display serif, is announced to screen readers, and stays in view beside the list from 768px.
-   * Once every document is ready, a button leads to the contacts. "Clear all ticks" appears once something is ticked and returns keyboard focus to the first row.
-3. *Contacts on white:* titled "Where to apply", "Where to go", or "Where to send it", depending on the channel. Rows between hairlines, each with its own copy button. Email and web addresses are also links. The message template sits below on `primary-tint`.
-4. *Steps on white (<ol>):* "How to apply", with large serif numbers in `primary` and no boxes, then a "See all programs" button.
-5. Requirements, contacts, and steps always come from `src/data/programs.ts`. Never invent or retype them.
+   * Once every document is ready, a button leads to the patient details. "Clear all ticks" appears once something is ticked and returns keyboard focus to the first row.
+   * **Photo pre-check (DocumentPreCheck.tsx):** a "Pre-Check Photo" button on medical certificates and abstracts, hospital bills, and certificates of indigency. It sits under the text, and to the right from 1280px. It never ticks the row.
+   * *Private by design:* Tesseract.js reads the photo in the browser, using files copied to `public/ocr` by `scripts/copy-ocr-files.mjs`. Never load them from a CDN, upload the photo, or store its text.
+   * *Result card:* opens below the row. Exactly three statuses, always in words beside the icon: No Issues Detected (`primary`), Needs Manual Review (`sky`), Potential Issue Detected (`ink`). Never green, and always with the note that the office decides.
+   * *Age limits:* set `maxAgeMonths` in `programs.ts` only when the agency publishes a limit, with its link in a comment. Without one, a document older than 3 months needs manual review, never a potential issue.
+   * Its text follows the saved English or Filipino choice (`precheck-copy.ts`).
+3. *Patient details on `paper` (PatientDetailsForm.tsx):* a form on the left and the finished message on the right from 1024px, stacked below that.
+   * The message is an email, a Viber message, or a summary for the desk, depending on the office. It updates while the visitor types.
+   * Blanks are marked with `sun` and counted in words. This is the only use of sun outside Guarantee Letters and channel badges.
+   * The form asks only for details the office's message uses. Fields are 56px high with 18px labels above them, never placeholder text as a label.
+   * The mobile field keeps only numbers and adds dashes (0917-123-4567). The amount field has a ₱ sign, keeps only numbers, and adds commas (45,230.50).
+   * Name and relationship fields drop numbers and symbols as they are typed, and say why until the next letter. The birthday calendar stops at today.
+   * **Validation (`validate-details.ts`):** every field is required unless marked optional. Your name and relationship are both blank or both filled. Mobile accepts only Philippine numbers (09 or +63).
+   * *Errors:* below the field, in both languages, as medium `ink` text with an outline icon and a solid `ink` border. Never red or green, and never color alone. Mistakes that typing can't fix show at once; the rest show when the visitor leaves the field, then clear as soon as it is right.
+   * The copy and email buttons act as submit. They stay enabled, but with mistakes left they show every error and move focus to the first wrong field.
+   * Messages list one detail per line, with no dashes or bullets. Emails and Viber messages stay in English. The desk summary follows the chosen language.
+   * Details stay on the device. They are kept for the visit, carried between programs, and saved only if the visitor ticks "Remember my details on this device". Never send them anywhere.
+4. *Contacts on white:* titled "Where to apply", "Where to go", or "Where to send it", depending on the channel. Rows between hairlines, each with its own copy button. Email and web addresses are also links.
+5. *Steps on white (<ol>):* "How to apply", with large serif numbers in `primary` and no boxes, then a "See all programs" button.
+6. Requirements, contacts, steps, and office messages always come from `src/data/programs.ts`. Never invent or retype them.
+7. Filipino explanations live in `programs-fil.ts` and page labels in `program-page-copy.ts`. Document names, official names, and contact details stay exactly as in `programs.ts`. When a program's English text changes, update its Filipino text too.
+8. Every `id` on this page starts with the program's slug, because Next.js keeps earlier program pages hidden in the document.
 
-The 404 page (`not-found.tsx`) uses the same header, headline, and button on `paper`.
+The 404 page (`not-found.tsx`) uses the same header, headline, and button on `paper`. It is English only, so its header has no language switch.
 
 ---
 
@@ -178,4 +196,4 @@ The 404 page (`not-found.tsx`) uses the same header, headline, and button on `pa
 }
 ```
 
-* *Responsive Floor:* Every layout must render cleanly with zero horizontal overflow down to **360px** mobile viewport width.
+* *Responsive Floor:* Every layout must render cleanly with zero horizontal overflow from **280px** to **2560px** wide, and on a phone with the text size doubled (about the same as 200px wide).

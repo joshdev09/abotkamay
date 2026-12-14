@@ -38,7 +38,7 @@ function ProgramCardGrid({
               href={`/programs/${program.slug}`}
               className="group flex w-full flex-col rounded-2xl border border-transparent bg-white p-5 transition-colors duration-200 hover:border-primary sm:p-6"
             >
-              <div className="flex items-start justify-between gap-3">
+              <div className="flex flex-wrap items-start justify-between gap-3">
                 <ProgramIcon program={program} />
                 <ChannelBadge channel={program.channel} />
               </div>
@@ -121,11 +121,6 @@ export function ProgramDirectory({
             >
               {isSearching ? copy.matchesLabel : copy.filters[filter]}
             </h2>
-            {copy.detailLanguageNote && (
-              <p className="mt-2 text-base text-ink-soft">
-                {copy.detailLanguageNote}
-              </p>
-            )}
           </div>
           <ProgramCardGrid programs={filteredPrograms} language={language} />
           {!isBrowsing && (
