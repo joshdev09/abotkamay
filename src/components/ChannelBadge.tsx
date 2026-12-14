@@ -4,15 +4,21 @@ interface ChannelBadgeProps {
   channel: SubmissionChannel;
 }
 
-const CHANNEL_STYLES: Record<SubmissionChannel, string> = {
-  "Online Portal": "border-sky-800/30 bg-sky-50 text-[#0C4A6E]",
-  Email: "border-indigo-800/30 bg-indigo-50 text-[#312E81]",
-  Viber: "border-purple-800/30 bg-purple-50 text-[#581C87]",
-  "Courier / LBC": "border-amber-900/30 bg-amber-50 text-[#78350F]",
-  "Walk-In": "border-teal-800/30 bg-teal-50 text-[#0F514B]",
+export const CHANNEL_STYLES: Record<SubmissionChannel, string> = {
+  "Online Portal": "ring-sky-700/25 bg-sky-50 text-sky-900",
+  Email: "ring-indigo-700/25 bg-indigo-50 text-indigo-900",
+  Viber: "ring-purple-700/25 bg-purple-50 text-purple-900",
+  "Courier / LBC": "ring-amber-700/30 bg-amber-50 text-amber-900",
+  "Walk-In": "ring-teal-700/25 bg-teal-50 text-teal-900",
 };
 
-function ChannelIcon({ channel }: { channel: SubmissionChannel }) {
+export function ChannelIcon({
+  channel,
+  className = "h-4 w-4 shrink-0",
+}: {
+  channel: SubmissionChannel;
+  className?: string;
+}) {
   switch (channel) {
     case "Online Portal":
       return (
@@ -24,7 +30,7 @@ function ChannelIcon({ channel }: { channel: SubmissionChannel }) {
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="h-4 w-4 shrink-0"
+          className={className}
         >
           <rect width="20" height="14" x="2" y="3" rx="2" />
           <path d="M8 21h8" />
@@ -41,7 +47,7 @@ function ChannelIcon({ channel }: { channel: SubmissionChannel }) {
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="h-4 w-4 shrink-0"
+          className={className}
         >
           <rect width="20" height="16" x="2" y="4" rx="2" />
           <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
@@ -57,7 +63,7 @@ function ChannelIcon({ channel }: { channel: SubmissionChannel }) {
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="h-4 w-4 shrink-0"
+          className={className}
         >
           <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
         </svg>
@@ -72,7 +78,7 @@ function ChannelIcon({ channel }: { channel: SubmissionChannel }) {
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="h-4 w-4 shrink-0"
+          className={className}
         >
           <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
           <path d="m3.3 7 8.7 5 8.7-5" />
@@ -89,7 +95,7 @@ function ChannelIcon({ channel }: { channel: SubmissionChannel }) {
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="h-4 w-4 shrink-0"
+          className={className}
         >
           <path d="M3 21h18" />
           <path d="M5 21V7l8-4v18" />
@@ -105,7 +111,7 @@ function ChannelIcon({ channel }: { channel: SubmissionChannel }) {
 export function ChannelBadge({ channel }: ChannelBadgeProps) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-semibold ${CHANNEL_STYLES[channel]}`}
+      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold ring-1 ring-inset ${CHANNEL_STYLES[channel]}`}
     >
       <ChannelIcon channel={channel} />
       <span>{channel}</span>

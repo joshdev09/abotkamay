@@ -103,93 +103,108 @@ export function RequirementChecklist({
     writeSnapshot(storageKey, []);
   };
 
+  const percent = totalCount === 0 ? 0 : Math.round((checkedCount / totalCount) * 100);
+
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-[#F8FAFC] p-4">
-        <div role="status" aria-live="polite" className="flex items-center gap-2.5">
-          {allReady ? (
+      <div
+        className={`rounded-2xl p-4 ring-1 transition-colors sm:p-5 ${
+          allReady ? "bg-brand text-white ring-brand" : "bg-canvas ring-line"
+        }`}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div role="status" aria-live="polite" className="flex items-center gap-3">
             <span
               aria-hidden="true"
-              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0F766E] text-white"
+              className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
+                allReady ? "bg-white text-brand" : "bg-white text-brand ring-2 ring-brand"
+              }`}
             >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="h-4 w-4"
-              >
-                <path d="M20 6 9 17l-5-5" />
-              </svg>
+              {allReady ? (
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-5 w-5"
+                >
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+              ) : (
+                `${checkedCount}/${totalCount}`
+              )}
             </span>
-          ) : (
-            <span
-              aria-hidden="true"
-              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-[#0F766E] text-xs font-bold text-[#0F766E]"
+            <p className={`text-base font-bold ${allReady ? "text-white" : "text-ink"}`}>
+              {allReady
+                ? `All ${totalCount} documents ready for submission`
+                : `${checkedCount} of ${totalCount} documents checked`}
+            </p>
+          </div>
+
+          {checkedCount > 0 && (
+            <button
+              type="button"
+              onClick={resetChecklist}
+              className={`inline-flex min-h-12 items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold ${
+                allReady
+                  ? "bg-white/15 text-white ring-1 ring-white/40 hover:bg-white/25"
+                  : "bg-white text-ink ring-1 ring-line-strong hover:bg-slate-100"
+              }`}
             >
-              {checkedCount}
-            </span>
+              Reset checklist
+            </button>
           )}
-          <p className="text-base font-semibold text-[#0F172A]">
-            {allReady
-              ? `All ${totalCount} documents ready for submission`
-              : `${checkedCount} of ${totalCount} documents checked`}
-          </p>
         </div>
 
-        {checkedCount > 0 && (
-          <button
-            type="button"
-            onClick={resetChecklist}
-            className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-[#0F172A] hover:bg-slate-100"
-          >
-            Reset checklist
-          </button>
-        )}
+        <div
+          aria-hidden="true"
+          className={`mt-4 h-2.5 overflow-hidden rounded-full ${allReady ? "bg-white/25" : "bg-slate-200"}`}
+        >
+          <div
+            className={`h-full rounded-full transition-[width] duration-300 ${allReady ? "bg-white" : "bg-brand"}`}
+            style={{ width: `${percent}%` }}
+          />
+        </div>
       </div>
 
-      <ul className="space-y-3">
+      <ul className="space-y-2.5">
         {requirements.map((item) => {
           const isChecked = checkedIds.has(item.id);
           return (
             <li key={item.id}>
               <label
-                className={`flex min-h-12 cursor-pointer items-start gap-3.5 rounded-xl border p-4 transition-colors ${
+                className={`flex min-h-12 cursor-pointer items-start gap-4 rounded-2xl border-2 p-4 transition-colors ${
                   isChecked
-                    ? "border-[#0F766E] bg-teal-50/70"
-                    : "border-slate-200 bg-white hover:border-[#0F766E]"
+                    ? "border-brand/50 bg-brand-tint"
+                    : "border-line bg-white hover:border-brand/50"
                 }`}
               >
                 <input
                   type="checkbox"
                   checked={isChecked}
                   onChange={() => toggleItem(item.id)}
-                  className="mt-0.5 h-6 w-6 shrink-0 cursor-pointer rounded border-slate-400 accent-[#0F766E]"
+                  className="mt-0.5 h-6 w-6 shrink-0 cursor-pointer rounded accent-brand"
                 />
                 <span className="flex-1 space-y-1">
                   <span className="flex flex-wrap items-center justify-between gap-2">
                     <span
                       className={`text-base font-semibold ${
-                        isChecked
-                          ? "text-[#0F514B] line-through decoration-2"
-                          : "text-[#0F172A]"
+                        isChecked ? "text-brand-ink line-through decoration-2" : "text-ink"
                       }`}
                     >
                       {item.title}
                     </span>
                     <span
-                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                        isChecked
-                          ? "bg-[#0F766E] text-white"
-                          : "bg-slate-100 text-[#334155]"
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                        isChecked ? "bg-brand text-white" : "bg-slate-100 text-body"
                       }`}
                     >
-                      {isChecked ? "Ready" : "To prepare"}
+                      {isChecked ? "✓ Ready" : "To prepare"}
                     </span>
                   </span>
-                  <span className="block text-sm leading-relaxed text-[#334155]">
+                  <span className="block text-sm leading-relaxed text-body">
                     {item.plainMeaning}
                   </span>
                 </span>

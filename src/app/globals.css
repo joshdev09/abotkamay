@@ -1,46 +1,74 @@
 @import "tailwindcss";
 
-:root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
-  --surface: #ffffff;
-  --surface-subtle: #f1f5f9;
-  --accent: #0f766e;
-  --accent-hover: #115e59;
-  --accent-tint: #f0fdfa;
-  --border: #cbd5e1;
-  --muted: #334155;
-}
+/* Design tokens — calm healthcare palette (AGENTS.md §4), all text pairs ≥ 4.5:1 */
+@theme {
+  --color-canvas: #f8fafc;
+  --color-ink: #0f172a;
+  --color-body: #334155;
+  --color-subtle: #475569;
+  --color-line: #e2e8f0;
+  --color-line-strong: #cbd5e1;
+  --color-brand: #0f766e;
+  --color-brand-hover: #115e59;
+  --color-brand-deep: #134e4a;
+  --color-brand-ink: #0f514b;
+  --color-brand-tint: #f0fdfa;
+  --color-brand-soft: #ccfbf1;
+  --color-sun: #fef3c7;
+  --color-sun-ink: #78350f;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-geist-sans), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 4px 16px -4px rgb(15 23 42 / 0.08);
+  --shadow-lift: 0 2px 4px rgb(15 23 42 / 0.05), 0 16px 32px -12px rgb(15 118 110 / 0.28);
 }
 
 html {
   font-size: 16px;
   scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
 }
 
 body {
-  background-color: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), system-ui, -apple-system, BlinkMacSystemFont,
-    "Segoe UI", Roboto, sans-serif;
-  font-size: 1rem;
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
 
-/* WCAG 2.4.7: Clear, high-contrast visible focus indicator */
+/* WCAG 2.4.7: clear, high-contrast focus indicator */
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 3px solid #0f766e;
+  outline: 3px solid var(--color-brand);
   outline-offset: 2px;
 }
 
-/* Ensure anchor targets clear sticky/top spacing when jumped to */
+/* On dark surfaces, switch the focus ring to a light colour */
+.on-dark :where(a, button, input, [tabindex]):focus-visible {
+  outline-color: #fde68a;
+}
+
 #main-content:focus {
   outline: none;
+}
+
+/* Subtle dotted texture for the hero band */
+.hero-texture {
+  background-image:
+    radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.09) 1px, transparent 0),
+    linear-gradient(135deg, #123f3c 0%, #134e4a 45%, #0f766e 100%);
+  background-size: 22px 22px, 100% 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

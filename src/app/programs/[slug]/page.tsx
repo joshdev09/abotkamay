@@ -31,32 +31,58 @@ export async function generateMetadata({
   };
 }
 
+const PAGE_SECTIONS = [
+  { id: "inquire-heading", label: "Where to submit" },
+  { id: "checklist-heading", label: "Documents" },
+  { id: "steps-heading", label: "Steps" },
+];
+
+function SectionHeader({
+  id,
+  number,
+  title,
+  description,
+}: {
+  id: string;
+  number: number;
+  title: React.ReactNode;
+  description: string;
+}) {
+  return (
+    <div className="flex items-start gap-4">
+      <span
+        aria-hidden="true"
+        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-tint text-lg font-bold text-brand ring-1 ring-brand/20"
+      >
+        {number}
+      </span>
+      <div>
+        <h2 id={id} className="text-xl font-bold tracking-tight text-ink sm:text-2xl">
+          {title}
+        </h2>
+        <p className="mt-1 text-base leading-relaxed text-body">{description}</p>
+      </div>
+    </div>
+  );
+}
+
 function ProgramDetailFallback() {
   return (
-    <div
-      role="status"
-      aria-label="Loading program details"
-      className="space-y-8"
-    >
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-        <div className="h-5 w-32 rounded bg-slate-200" />
-        <div className="mt-4 h-8 w-3/4 rounded bg-slate-200" />
-        <div className="mt-2 h-5 w-1/2 rounded bg-slate-100" />
-        <div className="mt-5 space-y-2">
-          <div className="h-4 w-full rounded bg-slate-100" />
-          <div className="h-4 w-5/6 rounded bg-slate-100" />
+    <div role="status" aria-label="Loading program details">
+      <div className="border-b border-line bg-brand-tint">
+        <div className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6">
+          <div className="h-12 w-64 rounded-xl bg-white" />
+          <div className="mt-8 h-5 w-40 rounded bg-brand-soft" />
+          <div className="mt-3 h-10 w-3/4 rounded bg-brand-soft" />
+          <div className="mt-4 h-4 w-full rounded bg-white" />
+          <div className="mt-2 h-4 w-5/6 rounded bg-white" />
         </div>
       </div>
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-        <div className="h-7 w-56 rounded bg-slate-200" />
-        <div className="mt-4 space-y-3">
-          <div className="h-24 rounded-xl bg-slate-100" />
-          <div className="h-24 rounded-xl bg-slate-100" />
-        </div>
+      <div className="mx-auto w-full max-w-3xl space-y-6 px-4 py-8 sm:px-6">
+        <div className="h-48 rounded-3xl bg-white ring-1 ring-line" />
+        <div className="h-64 rounded-3xl bg-white ring-1 ring-line" />
       </div>
-      <span className="sr-only">
-        Loading program requirements and guide...
-      </span>
+      <span className="sr-only">Loading program requirements and guide...</span>
     </div>
   );
 }
@@ -79,215 +105,249 @@ async function ProgramDetailContent({
       : "Guarantee Letter (GL) Office";
 
   return (
-    <article className="space-y-8">
+    <article>
+      {/* Overview band */}
       <section
         aria-labelledby="program-title"
-        className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7"
+        className="border-b border-brand/15 bg-gradient-to-b from-brand-tint to-canvas"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="space-y-0.5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#334155]">
+        <div className="mx-auto w-full max-w-3xl px-4 pt-6 pb-8 sm:px-6 sm:pt-8 sm:pb-10">
+          <nav aria-label="Back navigation">
+            <Link
+              href="/"
+              className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-base font-semibold text-ink shadow-card ring-1 ring-line hover:text-brand hover:ring-brand/40"
+            >
+              <span aria-hidden="true">&larr;</span>
+              <span>Back to All Assistance Programs</span>
+            </Link>
+          </nav>
+
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <span className="text-sm font-bold tracking-wider text-brand uppercase">
               {groupLabel}
-            </p>
-            <p className="text-base font-bold text-[#0F766E]">
-              {program.agencyName}
-            </p>
+            </span>
+            <span aria-hidden="true" className="h-1 w-1 rounded-full bg-line-strong" />
+            <span className="text-sm font-semibold text-body">{program.agencyName}</span>
           </div>
-          <ChannelBadge channel={program.channel} />
-        </div>
 
-        <h1
-          id="program-title"
-          className="mt-3 text-2xl font-bold tracking-tight text-[#0F172A] sm:text-3xl"
-        >
-          {program.plainTitle}
-        </h1>
+          <h1
+            id="program-title"
+            className="mt-2 text-3xl leading-tight font-bold tracking-tight text-balance text-ink sm:text-4xl"
+          >
+            {program.plainTitle}
+          </h1>
+          <p className="mt-2 text-base font-medium text-subtle">{program.officialFullName}</p>
 
-        <p className="mt-1 text-base font-medium text-[#334155]">
-          {program.officialFullName}
-        </p>
+          <p className="mt-5 text-lg leading-relaxed text-ink">{program.overviewSummary}</p>
 
-        <p className="mt-4 text-base leading-relaxed text-[#0F172A] sm:text-lg">
-          {program.overviewSummary}
-        </p>
-
-        <div className="mt-5 rounded-xl border border-teal-800/20 bg-teal-50/60 p-4">
-          <h2 className="text-base font-bold text-[#0F172A]">
-            Hospital Eligibility Notes
-          </h2>
-          <p className="mt-1 text-base leading-relaxed text-[#334155]">
-            {program.hospitalEligibilityNote}
-          </p>
-        </div>
-
-        <div className="mt-4 rounded-xl border border-slate-200 bg-[#F8FAFC] p-4">
-          <h2 className="text-base font-bold text-[#0F172A]">
-            Submission Method ({program.channel})
-          </h2>
-          <p className="mt-1 text-base leading-relaxed text-[#334155]">
-            {program.channelSummary}
-          </p>
-        </div>
-      </section>
-
-      <section
-        aria-labelledby="inquire-heading"
-        className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7"
-      >
-        <h2
-          id="inquire-heading"
-          className="text-xl font-bold text-[#0F172A] sm:text-2xl"
-        >
-          Where &amp; How to Inquire
-        </h2>
-        <p className="mt-1 text-base text-[#334155]">
-          Direct verified submission details for {program.agencyName}. Tap a
-          copy button to save details straight to your phone clipboard.
-        </p>
-
-        <div className="mt-5 space-y-4">
-          {program.contacts.map((contact) => (
-            <div
-              key={contact.id}
-              className="flex flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-[#F8FAFC] p-4 sm:flex-row sm:items-center"
-            >
-              <div className="min-w-0 space-y-1">
-                <h3 className="text-sm font-bold uppercase tracking-wide text-[#0F766E]">
-                  {contact.label}
-                </h3>
-                <p className="break-words text-base font-semibold text-[#0F172A] sm:text-lg">
-                  {contact.value}
-                </p>
-                {contact.helperText && (
-                  <p className="text-sm leading-relaxed text-[#334155]">
-                    {contact.helperText}
-                  </p>
-                )}
+          <div className="mt-6 grid gap-3 sm:grid-cols-2">
+            <div className="rounded-2xl bg-white p-4 shadow-card ring-1 ring-line">
+              <h2 className="flex items-center justify-between gap-2 text-sm font-bold tracking-wide text-subtle uppercase">
+                How to submit
+              </h2>
+              <div className="mt-2">
+                <ChannelBadge channel={program.channel} />
               </div>
-
-              <div className="shrink-0">
-                <CopyButton
-                  textToCopy={contact.value}
-                  label={contact.copyLabel}
-                />
-              </div>
+              <p className="mt-2 text-sm leading-relaxed text-body">{program.channelSummary}</p>
             </div>
-          ))}
-        </div>
-
-        {program.messageTemplate && (
-          <div className="mt-5 rounded-xl border border-teal-800/20 bg-teal-50/40 p-4 sm:p-5">
-            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
-              <div className="space-y-1">
-                <h3 className="text-base font-bold text-[#0F172A]">
-                  {program.messageTemplate.title}
-                </h3>
-                <p className="text-sm leading-relaxed text-[#334155]">
-                  {program.messageTemplate.description}
-                </p>
-              </div>
-              <div className="shrink-0">
-                <CopyButton
-                  textToCopy={program.messageTemplate.text}
-                  label="Copy Email / Details"
-                />
-              </div>
-            </div>
-            <pre className="mt-3 overflow-x-auto whitespace-pre-wrap rounded-lg border border-slate-200 bg-white p-3.5 font-sans text-sm leading-relaxed text-[#0F172A]">
-              {program.messageTemplate.text}
-            </pre>
-          </div>
-        )}
-
-        {program.officialLinks.length > 0 && (
-          <div className="mt-5 space-y-3">
-            {program.officialLinks.map((officialLink) => (
-              <div
-                key={officialLink.url}
-                className="rounded-xl border border-slate-200 bg-white p-4"
-              >
-                <h3 className="text-base font-bold text-[#0F172A]">
-                  {officialLink.label}
-                </h3>
-                <p className="mt-1 text-sm leading-relaxed text-[#334155]">
-                  {officialLink.note}
-                </p>
-                <a
-                  href={officialLink.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-3 inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#0F766E] px-4 py-2.5 text-base font-semibold text-white hover:bg-[#115E59]"
+            <div className="rounded-2xl bg-sun p-4 ring-1 ring-amber-300/60">
+              <h2 className="flex items-center gap-2 text-sm font-bold tracking-wide text-sun-ink uppercase">
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-4 w-4"
                 >
-                  <span>Visit Official Website</span>
-                  <span aria-hidden="true">&#8599;</span>
-                </a>
-              </div>
-            ))}
+                  <path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3" />
+                  <path d="M12 9v4" />
+                  <path d="M12 17h.01" />
+                </svg>
+                Check your hospital first
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-sun-ink">
+                {program.hospitalEligibilityNote}
+              </p>
+            </div>
           </div>
-        )}
+
+          <nav aria-label="On this page" className="mt-6">
+            <ul className="flex flex-wrap gap-2">
+              {PAGE_SECTIONS.map((section, index) => (
+                <li key={section.id}>
+                  <a
+                    href={`#${section.id}`}
+                    className="inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-brand-ink ring-1 ring-line hover:bg-brand-tint hover:ring-brand/40"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-brand text-xs font-bold text-white"
+                    >
+                      {index + 1}
+                    </span>
+                    {section.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
       </section>
 
-      <section
-        aria-labelledby="checklist-heading"
-        className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7"
-      >
-        <h2
-          id="checklist-heading"
-          className="text-xl font-bold text-[#0F172A] sm:text-2xl"
+      <div className="mx-auto w-full max-w-3xl space-y-6 px-4 pt-8 sm:px-6">
+        {/* 1. Where & how to inquire */}
+        <section
+          aria-labelledby="inquire-heading"
+          className="rounded-3xl border border-line bg-white p-5 shadow-card sm:p-8"
         >
-          &ldquo;Zero Pabalik-Balik&rdquo; Requirements Checklist
-        </h2>
-        <p className="mt-1 mb-5 text-base text-[#334155]">
-          Tap each requirement once you have it ready. Your checklist progress
-          is saved automatically on this device.
-        </p>
+          <SectionHeader
+            id="inquire-heading"
+            number={1}
+            title={<>Where &amp; How to Inquire</>}
+            description={`Verified submission details for ${program.agencyName}. Tap copy to save them to your phone.`}
+          />
 
-        <RequirementChecklist
-          programSlug={program.slug}
-          requirements={program.requirements}
-        />
-      </section>
-
-      <section
-        aria-labelledby="steps-heading"
-        className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7"
-      >
-        <h2
-          id="steps-heading"
-          className="text-xl font-bold text-[#0F172A] sm:text-2xl"
-        >
-          Step-by-Step Application Guide
-        </h2>
-        <p className="mt-1 text-base text-[#334155]">
-          Follow these five steps in order from preparing your documents to
-          presenting your Guarantee Letter or endorsement at the billing desk.
-        </p>
-
-        <ol className="mt-5 space-y-4">
-          {program.steps.map((step) => (
-            <li
-              key={step.stepNumber}
-              className="flex items-start gap-4 rounded-xl border border-slate-200 bg-[#F8FAFC] p-4"
-            >
-              <span
-                aria-hidden="true"
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0F766E] text-base font-bold text-white"
+          <ul className="mt-6 space-y-3">
+            {program.contacts.map((contact) => (
+              <li
+                key={contact.id}
+                className="flex flex-col justify-between gap-4 rounded-2xl border border-line bg-canvas p-4 sm:flex-row sm:items-center sm:p-5"
               >
-                {step.stepNumber}
-              </span>
-              <div className="space-y-1">
-                <h3 className="text-base font-bold text-[#0F172A]">
-                  <span className="sr-only">Step {step.stepNumber}: </span>
-                  {step.title}
-                </h3>
-                <p className="text-base leading-relaxed text-[#334155]">
-                  {step.description}
-                </p>
+                <div className="min-w-0 space-y-1">
+                  <h3 className="text-sm font-bold tracking-wide text-brand uppercase">
+                    {contact.label}
+                  </h3>
+                  <p className="text-lg font-bold break-words text-ink">{contact.value}</p>
+                  {contact.helperText && (
+                    <p className="text-sm leading-relaxed text-body">{contact.helperText}</p>
+                  )}
+                </div>
+                <div className="shrink-0">
+                  <CopyButton textToCopy={contact.value} label={contact.copyLabel} />
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          {program.messageTemplate && (
+            <div className="mt-6 overflow-hidden rounded-2xl border border-brand/25">
+              <div className="flex flex-col justify-between gap-3 bg-brand-tint p-4 sm:flex-row sm:items-center sm:p-5">
+                <div className="space-y-1">
+                  <h3 className="text-base font-bold text-ink">
+                    {program.messageTemplate.title}
+                  </h3>
+                  <p className="text-sm leading-relaxed text-body">
+                    {program.messageTemplate.description}
+                  </p>
+                </div>
+                <div className="shrink-0">
+                  <CopyButton
+                    textToCopy={program.messageTemplate.text}
+                    label="Copy Email / Details"
+                  />
+                </div>
               </div>
-            </li>
-          ))}
-        </ol>
-      </section>
+              <pre className="overflow-x-auto bg-white p-4 font-sans text-sm leading-relaxed whitespace-pre-wrap text-ink sm:p-5">
+                {program.messageTemplate.text}
+              </pre>
+            </div>
+          )}
+
+          {program.officialLinks.length > 0 && (
+            <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+              {program.officialLinks.map((officialLink) => (
+                <li
+                  key={officialLink.url}
+                  className="flex flex-col rounded-2xl border border-line p-4 sm:p-5"
+                >
+                  <h3 className="text-base font-bold text-ink">{officialLink.label}</h3>
+                  <p className="mt-1 flex-1 text-sm leading-relaxed text-body">
+                    {officialLink.note}
+                  </p>
+                  <a
+                    href={officialLink.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-4 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-base font-semibold text-white hover:bg-brand-hover"
+                  >
+                    <span>Visit Official Website</span>
+                    <span aria-hidden="true">&#8599;</span>
+                    <span className="sr-only">(opens in a new tab)</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        {/* 2. Checklist */}
+        <section
+          aria-labelledby="checklist-heading"
+          className="rounded-3xl border border-line bg-white p-5 shadow-card sm:p-8"
+        >
+          <SectionHeader
+            id="checklist-heading"
+            number={2}
+            title={<>&ldquo;Zero Pabalik-Balik&rdquo; Requirements Checklist</>}
+            description="Tap each document once you have it ready. Your progress is saved on this device."
+          />
+          <div className="mt-6">
+            <RequirementChecklist
+              programSlug={program.slug}
+              requirements={program.requirements}
+            />
+          </div>
+        </section>
+
+        {/* 3. Steps */}
+        <section
+          aria-labelledby="steps-heading"
+          className="rounded-3xl border border-line bg-white p-5 shadow-card sm:p-8"
+        >
+          <SectionHeader
+            id="steps-heading"
+            number={3}
+            title="Step-by-Step Application Guide"
+            description="Follow these steps in order, from preparing your documents to presenting your Guarantee Letter or endorsement at the billing desk."
+          />
+
+          <ol className="mt-7">
+            {program.steps.map((step, index) => {
+              const isLast = index === program.steps.length - 1;
+              return (
+                <li key={step.stepNumber} className="relative flex gap-4 pb-7 last:pb-0">
+                  {!isLast && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-11 bottom-1 left-[1.3125rem] w-0.5 bg-brand/20"
+                    />
+                  )}
+                  <span
+                    aria-hidden="true"
+                    className={`relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-base font-bold ${
+                      isLast
+                        ? "bg-amber-200 text-brand-deep ring-4 ring-sun"
+                        : "bg-brand text-white ring-4 ring-brand-tint"
+                    }`}
+                  >
+                    {step.stepNumber}
+                  </span>
+                  <div className="pt-2">
+                    <h3 className="text-base font-bold text-ink sm:text-lg">
+                      <span className="sr-only">Step {step.stepNumber}: </span>
+                      {step.title}
+                    </h3>
+                    <p className="mt-1 text-base leading-relaxed text-body">{step.description}</p>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      </div>
     </article>
   );
 }
@@ -296,21 +356,7 @@ export default function ProgramDetailPage({
   params,
 }: PageProps<"/programs/[slug]">) {
   return (
-    <main
-      id="main-content"
-      tabIndex={-1}
-      className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 sm:py-10"
-    >
-      <nav aria-label="Back navigation" className="mb-6">
-        <Link
-          href="/"
-          className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-base font-semibold text-[#0F172A] hover:border-[#0F766E] hover:text-[#0F766E]"
-        >
-          <span aria-hidden="true">&larr;</span>
-          <span>Back to All Assistance Programs</span>
-        </Link>
-      </nav>
-
+    <main id="main-content" tabIndex={-1}>
       <Suspense fallback={<ProgramDetailFallback />}>
         <ProgramDetailContent params={params} />
       </Suspense>
