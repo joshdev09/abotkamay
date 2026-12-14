@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ChannelBadge } from "@/components/ChannelBadge";
 import { CopyButton } from "@/components/CopyButton";
+import { RequestLetterGenerator } from "@/components/RequestLetterGenerator";
 import { RequirementChecklist } from "@/components/RequirementChecklist";
 import { PROGRAMS, getProgramBySlug } from "@/data/programs";
 
@@ -33,6 +34,7 @@ export async function generateMetadata({
 
 const PAGE_SECTIONS = [
   { id: "inquire-heading", label: "Where to submit" },
+  { id: "write-heading", label: "Write request" },
   { id: "checklist-heading", label: "Documents" },
   { id: "steps-heading", label: "Steps" },
 ];
@@ -232,30 +234,6 @@ async function ProgramDetailContent({
             ))}
           </ul>
 
-          {program.messageTemplate && (
-            <div className="mt-6 overflow-hidden rounded-2xl border border-brand/25">
-              <div className="flex flex-col justify-between gap-3 bg-brand-tint p-4 sm:flex-row sm:items-center sm:p-5">
-                <div className="space-y-1">
-                  <h3 className="text-base font-bold text-ink">
-                    {program.messageTemplate.title}
-                  </h3>
-                  <p className="text-sm leading-relaxed text-body">
-                    {program.messageTemplate.description}
-                  </p>
-                </div>
-                <div className="shrink-0">
-                  <CopyButton
-                    textToCopy={program.messageTemplate.text}
-                    label="Copy Email / Details"
-                  />
-                </div>
-              </div>
-              <pre className="overflow-x-auto bg-white p-4 font-sans text-sm leading-relaxed whitespace-pre-wrap text-ink sm:p-5">
-                {program.messageTemplate.text}
-              </pre>
-            </div>
-          )}
-
           {program.officialLinks.length > 0 && (
             <ul className="mt-6 grid gap-3 sm:grid-cols-2">
               {program.officialLinks.map((officialLink) => (
@@ -283,14 +261,43 @@ async function ProgramDetailContent({
           )}
         </section>
 
-        {/* 2. Checklist */}
+        {/* 2. Request letter & message generator */}
+        <section
+          aria-labelledby="write-heading"
+          className="rounded-3xl border-2 border-brand/30 bg-white p-5 shadow-card sm:p-8"
+        >
+          <SectionHeader
+            id="write-heading"
+            number={2}
+            title={
+              program.requestLetter
+                ? "Create Your Request Letter & Message"
+                : program.channel === "Viber"
+                  ? "Create Your Viber Message"
+                  : "Create Your Patient Details Summary"
+            }
+            description={
+              program.requestLetter
+                ? "Type the patient's details once. We'll write the request letter and the message for you, ready to print, sign, and send."
+                : "Type the patient's details once. We'll put them in the exact format this office needs, ready to copy."
+            }
+          />
+          <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-sun px-3 py-1 text-xs font-bold tracking-wide text-sun-ink uppercase ring-1 ring-amber-300">
+            New · Takes about 1 minute
+          </span>
+          <div className="mt-6">
+            <RequestLetterGenerator program={program} />
+          </div>
+        </section>
+
+        {/* 3. Checklist */}
         <section
           aria-labelledby="checklist-heading"
           className="rounded-3xl border border-line bg-white p-5 shadow-card sm:p-8"
         >
           <SectionHeader
             id="checklist-heading"
-            number={2}
+            number={3}
             title={<>&ldquo;Zero Pabalik-Balik&rdquo; Requirements Checklist</>}
             description="Tap each document once you have it ready. Your progress is saved on this device."
           />
@@ -302,14 +309,14 @@ async function ProgramDetailContent({
           </div>
         </section>
 
-        {/* 3. Steps */}
+        {/* 4. Steps */}
         <section
           aria-labelledby="steps-heading"
           className="rounded-3xl border border-line bg-white p-5 shadow-card sm:p-8"
         >
           <SectionHeader
             id="steps-heading"
-            number={3}
+            number={4}
             title="Step-by-Step Application Guide"
             description="Follow these steps in order, from preparing your documents to presenting your Guarantee Letter or endorsement at the billing desk."
           />

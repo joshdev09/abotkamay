@@ -33,6 +33,18 @@ export interface OfficialLink {
   note: string;
 }
 
+export interface RequestLetterConfig {
+  /** Addressee as printed on the letter, e.g. "Hon. Bong Go". */
+  addressee: string;
+  /** Lines printed under the addressee (position and office address). */
+  addressLines: string[];
+  salutation: string;
+  /** Checklist item to tick once the letter is generated. */
+  requirementId?: string;
+  /** True when the office does not list a request letter as a requirement. */
+  optional?: boolean;
+}
+
 export interface AssistanceProgram {
   slug: string;
   group: ProgramGroup;
@@ -47,11 +59,8 @@ export interface AssistanceProgram {
   filterChannels: Array<"online-email-viber" | "walk-in-courier">;
   searchKeywords: string[];
   contacts: CopyableContact[];
-  messageTemplate?: {
-    title: string;
-    description: string;
-    text: string;
-  };
+  /** Present for offices that accept a written request letter. */
+  requestLetter?: RequestLetterConfig;
   officialLinks: OfficialLink[];
   requirements: RequirementItem[];
   steps: ApplicationStep[];
@@ -107,36 +116,6 @@ const STANDARD_GL_REQUIREMENTS: RequirementItem[] = [
       "Clear photocopies of government-issued IDs for both the patient and the relative or caregiver submitting the request.",
   },
 ];
-
-function buildEmailGlTemplate(recipientTitle: string): {
-  title: string;
-  description: string;
-  text: string;
-} {
-  return {
-    title: "Patient Details Email Template",
-    description:
-      "Copy and fill in these patient details before sending your scanned PDFs or photos by email.",
-    text: `Subject: Request for Medical Assistance (Guarantee Letter) – [Patient Full Name]
-
-Dear ${recipientTitle},
-
-I am writing to respectfully request medical assistance for the patient below:
-
-- Patient Full Name: [Full Name]
-- Date of Birth / Age: [Month Day, Year / Age]
-- Complete Home Address: [House No., Street, Barangay, City/Municipality, Province]
-- Mobile Number: [09XX-XXX-XXXX]
-- Email Address: [Your Email]
-- Diagnosis / Medical Need: [e.g., Hospital confinement / Dialysis / Lab test / Chemotherapy]
-- Hospital or Clinic Name: [Full Hospital Name]
-- Total Amount Requested / Remaining Bill: [PHP Amount]
-
-Attached are the Request Letter, Medical Abstract/Certificate, Hospital Bill/Quotation, Barangay Certificate of Indigency, and Valid IDs.
-
-Thank you very much.`,
-  };
-}
 
 function buildEmailGlSteps(
   officeLabel: string,
@@ -648,22 +627,6 @@ export const PROGRAMS: AssistanceProgram[] = [
         copyLabel: "Copy Viber Number",
       },
     ],
-    messageTemplate: {
-      title: "Required Viber Patient Details Template",
-      description:
-        "Copy this exact checklist of patient details, fill in your info, and paste it into your Viber message.",
-      text: `Good day! Requesting medical assistance (Guarantee Letter) from the Office of Sen. Joel Villanueva:
-
-- Full Name of Patient: [Full Name]
-- Birthday: [Month Day, Year]
-- Address: [Complete Address]
-- Cellphone Number: [09XX-XXX-XXXX]
-- Email Address: [Your Email]
-- Diagnosis: [Patient Diagnosis]
-- Hospital Bill Amount: [PHP Amount]
-
-Attached are the Hospital Bill, Medical Certificate, Social Case Study, Patient's Valid ID, and Relative's Valid ID with 3 signatures.`,
-    },
     officialLinks: [],
     requirements: [
       {
@@ -793,7 +756,16 @@ Attached are the Hospital Bill, Medical Certificate, Social Case Study, Patient'
         copyLabel: "Copy Phone Number",
       },
     ],
-    messageTemplate: buildEmailGlTemplate("Senator Bong Go"),
+    requestLetter: {
+      addressee: "Hon. Bong Go",
+      addressLines: [
+        "Senator, Senate of the Philippines",
+        "Constituency Services Unit – Office of Senator Bong Go",
+        "5th Floor, GSIS Financial Center, Diokno Blvd., Pasay City",
+      ],
+      salutation: "Dear Senator Go,",
+      requirementId: "bg-request-letter",
+    },
     officialLinks: [
       {
         label: "Check Hospital Listing (DOH Hospitals Directory)",
@@ -909,6 +881,12 @@ Attached are the Hospital Bill, Medical Certificate, Social Case Study, Patient'
         copyLabel: "Copy Office Location",
       },
     ],
+    requestLetter: {
+      addressee: "Hon. Carlos Bolilia",
+      addressLines: ["Representative, Congressional District Office", "Rosario, Batangas"],
+      salutation: "Dear Congressman Bolilia,",
+      optional: true,
+    },
     officialLinks: [],
     requirements: [
       {
@@ -1010,7 +988,12 @@ Attached are the Hospital Bill, Medical Certificate, Social Case Study, Patient'
         copyLabel: "Copy Email",
       },
     ],
-    messageTemplate: buildEmailGlTemplate("Senator Chiz Escudero"),
+    requestLetter: {
+      addressee: "Hon. Chiz Escudero",
+      addressLines: ["Senator", "Senate of the Philippines"],
+      salutation: "Dear Senator Escudero,",
+      requirementId: "request-letter",
+    },
     officialLinks: [],
     requirements: STANDARD_GL_REQUIREMENTS,
     steps: buildEmailGlSteps(
@@ -1054,7 +1037,12 @@ Attached are the Hospital Bill, Medical Certificate, Social Case Study, Patient'
         copyLabel: "Copy Email",
       },
     ],
-    messageTemplate: buildEmailGlTemplate("Senator Raffy Tulfo"),
+    requestLetter: {
+      addressee: "Hon. Raffy Tulfo",
+      addressLines: ["Senator", "Senate of the Philippines"],
+      salutation: "Dear Senator Tulfo,",
+      requirementId: "request-letter",
+    },
     officialLinks: [],
     requirements: STANDARD_GL_REQUIREMENTS,
     steps: buildEmailGlSteps(
@@ -1098,7 +1086,12 @@ Attached are the Hospital Bill, Medical Certificate, Social Case Study, Patient'
         copyLabel: "Copy Email",
       },
     ],
-    messageTemplate: buildEmailGlTemplate("Senator Tito Sotto"),
+    requestLetter: {
+      addressee: "Hon. Tito Sotto",
+      addressLines: ["Senator", "Senate of the Philippines"],
+      salutation: "Dear Senator Sotto,",
+      requirementId: "request-letter",
+    },
     officialLinks: [],
     requirements: STANDARD_GL_REQUIREMENTS,
     steps: buildEmailGlSteps(
@@ -1141,7 +1134,12 @@ Attached are the Hospital Bill, Medical Certificate, Social Case Study, Patient'
         copyLabel: "Copy Email",
       },
     ],
-    messageTemplate: buildEmailGlTemplate("Senator Win Gatchalian"),
+    requestLetter: {
+      addressee: "Hon. Win Gatchalian",
+      addressLines: ["Senator", "Senate of the Philippines"],
+      salutation: "Dear Senator Gatchalian,",
+      requirementId: "request-letter",
+    },
     officialLinks: [],
     requirements: STANDARD_GL_REQUIREMENTS,
     steps: buildEmailGlSteps(
@@ -1191,6 +1189,15 @@ Attached are the Hospital Bill, Medical Certificate, Social Case Study, Patient'
         copyLabel: "Copy Courier Address",
       },
     ],
+    requestLetter: {
+      addressee: "His Excellency, The President of the Philippines",
+      addressLines: [
+        "Attention: Presidential Help Desk / Presidential Action Center (PACE)",
+        "Malacañang Complex, Manila",
+      ],
+      salutation: "Your Excellency:",
+      requirementId: "request-letter",
+    },
     officialLinks: [],
     requirements: STANDARD_GL_REQUIREMENTS,
     steps: [

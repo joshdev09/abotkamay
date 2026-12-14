@@ -72,3 +72,25 @@ body {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* Request letter printing: only the letter is printed when triggered from the generator */
+#letter-print-root {
+  display: none;
+}
+
+@media print {
+  html.printing-letter body > :not(#letter-print-root) {
+    display: none !important;
+  }
+  html.printing-letter #letter-print-root {
+    display: block;
+    color: #000;
+  }
+  html.printing-letter body {
+    background: #fff;
+  }
+  @page {
+    size: A4;
+    margin: 2.2cm 2cm;
+  }
+}

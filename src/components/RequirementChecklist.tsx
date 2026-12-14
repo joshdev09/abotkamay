@@ -41,6 +41,15 @@ function writeSnapshot(storageKey: string, ids: string[]): void {
   window.dispatchEvent(new Event(CHECKLIST_EVENT));
 }
 
+/** Marks one checklist item as ready (used by the request letter generator). */
+export function markChecklistItem(programSlug: string, itemId: string): void {
+  const storageKey = `abotkamay:checklist:${programSlug}`;
+  const ids = parseIds(readSnapshot(storageKey));
+  if (!ids.includes(itemId)) {
+    writeSnapshot(storageKey, [...ids, itemId]);
+  }
+}
+
 function parseIds(raw: string): string[] {
   try {
     const parsed: unknown = JSON.parse(raw);

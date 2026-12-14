@@ -6,12 +6,14 @@ interface CopyButtonProps {
   textToCopy: string;
   label: string;
   copiedLabel?: string;
+  onCopied?: () => void;
 }
 
 export function CopyButton({
   textToCopy,
   label,
   copiedLabel = "Copied!",
+  onCopied,
 }: CopyButtonProps) {
   const [status, setStatus] = useState<"idle" | "copied" | "error">("idle");
 
@@ -32,6 +34,7 @@ export function CopyButton({
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(textToCopy);
         setStatus("copied");
+        onCopied?.();
         return;
       }
 
@@ -45,6 +48,7 @@ export function CopyButton({
       const succeeded = document.execCommand("copy");
       document.body.removeChild(textarea);
       setStatus(succeeded ? "copied" : "error");
+      if (succeeded) onCopied?.();
     } catch {
       setStatus("error");
     }
