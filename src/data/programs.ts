@@ -14,7 +14,7 @@ export interface RequirementItem {
 }
 
 export interface ApplicationStep {
-  stepNumber: 1 | 2 | 3 | 4 | 5;
+  stepNumber: number;
   title: string;
   description: string;
 }
@@ -45,6 +45,18 @@ export interface RequestLetterConfig {
   optional?: boolean;
 }
 
+export interface LocationGroup {
+  region: string;
+  places: string[];
+}
+
+/** A list of places where the program can be used (e.g. accredited hospitals). */
+export interface ProgramLocations {
+  title: string;
+  note: string;
+  groups: LocationGroup[];
+}
+
 export interface AssistanceProgram {
   slug: string;
   group: ProgramGroup;
@@ -61,6 +73,9 @@ export interface AssistanceProgram {
   contacts: CopyableContact[];
   /** Present for offices that accept a written request letter. */
   requestLetter?: RequestLetterConfig;
+  /** Hide the "Create your request" tool for benefits that need no application. */
+  hideRequestTool?: boolean;
+  locations?: ProgramLocations;
   officialLinks: OfficialLink[];
   requirements: RequirementItem[];
   steps: ApplicationStep[];
@@ -155,6 +170,96 @@ function buildEmailGlSteps(
 }
 
 export const PROGRAMS: AssistanceProgram[] = [
+  {
+    slug: "doh-zero-balance-billing",
+    group: "national",
+    plainTitle: "₱0 Hospital Bill in a DOH Hospital Ward",
+    agencyName: "DOH Zero Balance Billing",
+    officialFullName: "Zero Balance Billing (ZBB) in DOH Hospitals — Department of Health & PhilHealth",
+    oneLineSummary:
+      "Pay nothing at discharge when admitted to a basic (ward) bed in a DOH hospital—no application needed.",
+    overviewSummary:
+      "When a patient is admitted to a basic or ward bed in a DOH hospital, PhilHealth and the DOH cover the whole bill—room, doctors' fees, laboratory tests, operating room, and medicines—so the family pays nothing at discharge. Every Filipino counts as a PhilHealth member under the Universal Health Care Law, and PhilHealth asks for no extra documents or interview.",
+    hospitalEligibilityNote:
+      "Applies to DOH-run hospitals, and only to basic (ward) accommodation. Choosing a private room or a room upgrade means regular charges apply. Some private hospitals also offer a limited number of no-balance-billing ward beds—ask their admitting desk.",
+    channel: "Walk-In",
+    channelSummary:
+      "No application needed. At the admitting desk of a DOH hospital, ask for a basic (ward) bed.",
+    filterChannels: ["walk-in-courier"],
+    searchKeywords: [
+      "zero balance billing",
+      "zbb",
+      "no balance billing",
+      "nbb",
+      "free hospital",
+      "free confinement",
+      "ward",
+      "basic accommodation",
+      "doh hospital",
+      "hospital bill",
+      "surgery",
+      "operation",
+      "philhealth",
+      "walk-in",
+    ],
+    contacts: [
+      {
+        id: "zbb-where",
+        label: "Where to Go",
+        value: "Admitting desk of any DOH hospital — ask for a basic (ward) bed",
+        helperText:
+          "Examples in Metro Manila: Rizal Medical Center, Philippine Heart Center, Lung Center of the Philippines, National Kidney and Transplant Institute, and Philippine Children's Medical Center.",
+        copyLabel: "Copy Where to Go",
+      },
+    ],
+    hideRequestTool: true,
+    officialLinks: [
+      {
+        label: "DOH Hospitals Directory",
+        url: "https://doh.gov.ph/doh-hospitals-directory",
+        note: "Check whether your nearest hospital is a DOH hospital.",
+      },
+    ],
+    requirements: [
+      {
+        id: "zbb-ward",
+        title: "Ask for a Basic (Ward) Bed",
+        plainMeaning:
+          "Say \"ward\" or \"basic accommodation\" at admission. Private rooms and room upgrades are not covered.",
+      },
+      {
+        id: "zbb-philhealth",
+        title: "PhilHealth ID or Number (if you have one)",
+        plainMeaning:
+          "Not required to qualify—every Filipino is covered—but having it ready helps the billing desk process your record.",
+      },
+      {
+        id: "zbb-valid-id",
+        title: "Patient's Valid ID",
+        plainMeaning: "Any government ID so the hospital can register the patient correctly.",
+      },
+    ],
+    steps: [
+      {
+        stepNumber: 1,
+        title: "Go to a DOH hospital",
+        description:
+          "Check the DOH Hospitals Directory if you are unsure whether your hospital is DOH-run.",
+      },
+      {
+        stepNumber: 2,
+        title: "Ask for a basic (ward) bed at admission",
+        description:
+          "Tell the admitting desk you want ward or basic accommodation. This is what makes the stay free.",
+      },
+      {
+        stepNumber: 3,
+        title: "Check your bill before discharge",
+        description:
+          "Your Statement of Account should show a zero balance for covered services. If you are asked to pay, politely ask the billing desk about Zero Balance Billing.",
+      },
+    ],
+  },
   {
     slug: "doh-maifip",
     group: "national",
@@ -485,107 +590,472 @@ export const PROGRAMS: AssistanceProgram[] = [
     ],
   },
   {
-    slug: "philhealth-konsulta",
+    slug: "philhealth-yakap",
     group: "national",
-    plainTitle: "Free Outpatient Checkups, Labs & Basic Medicines",
-    agencyName: "PhilHealth Konsulta",
+    plainTitle: "Free Checkups, Lab Tests & Up to ₱20,000 in Medicines",
+    agencyName: "PhilHealth YAKAP",
     officialFullName:
-      "PhilHealth Konsultasyong Sulit at Tama (Primary Care Benefit Package)",
+      "PhilHealth YAKAP (Yaman ng Kalusugan Program) — formerly PhilHealth Konsulta",
     oneLineSummary:
-      "Covers free outpatient consultations, targeted laboratory tests, and basic medicines at accredited clinics.",
+      "Free checkups, 13 lab tests, cancer screening, and up to ₱20,000 a year in medicines through your chosen clinic.",
     overviewSummary:
-      "PhilHealth Konsulta gives registered Filipinos free outpatient doctor checkups, common laboratory tests, and basic medicines before illness leads to hospital confinement. Simply register with an accredited Konsulta clinic or Rural Health Unit (RHU) and visit in person.",
+      "YAKAP, formerly PhilHealth Konsulta, gives registered members free primary care checkups, 13 types of laboratory and diagnostic tests, and early screening for breast, liver, lung, and colorectal cancer. Through PhilHealth GAMOT, each member and qualified dependent also gets up to ₱20,000 a year in outpatient medicines from a list of 75, at about 3,400 accredited pharmacies.",
     hospitalEligibilityNote:
-      "Available at accredited Rural Health Units (RHUs), city health centers, and accredited public or private Konsulta clinics nationwide—no Guarantee Letter required.",
+      "Use the one accredited YAKAP clinic you registered with. Medicines are free only with a prescription from an accredited YAKAP doctor issued through the GAMOT app. The ₱20,000 medicine benefit resets every calendar year and does not carry over.",
     channel: "Walk-In",
     channelSummary:
-      "Walk-In at an Accredited Konsulta Clinic or Rural Health Unit (RHU) after registering your chosen provider.",
+      "Register with one accredited YAKAP clinic (eGovPH app, PhilHealth Member Portal, any PhilHealth office, or the clinic itself), then walk in for your visits.",
     filterChannels: ["walk-in-courier"],
     searchKeywords: [
       "philhealth",
+      "yakap",
       "konsulta",
+      "gamot",
+      "free medicines",
+      "maintenance medicines",
+      "pharmacy",
       "outpatient",
       "checkup",
       "lab test",
-      "medicines",
+      "cancer screening",
+      "egov",
       "rhu",
-      "rural health unit",
       "clinic",
       "walk-in",
     ],
     contacts: [
       {
-        id: "philhealth-desk",
-        label: "Where to Go",
-        value: "Accredited PhilHealth Konsulta Clinic or Rural Health Unit (RHU)",
-        helperText:
-          "Register your chosen clinic via the PhilHealth Member Portal or at your local RHU desk.",
-        copyLabel: "Copy Facility Type",
+        id: "yakap-register",
+        label: "Where to Register",
+        value:
+          "eGovPH app (YAKAP section) · PhilHealth Member Portal · any PhilHealth Local Health Insurance Office · an accredited YAKAP clinic",
+        helperText: "Registration is free. In the eGovPH app, open YAKAP and tap \"Add YAKAP Clinic\".",
+        copyLabel: "Copy Registration Options",
       },
     ],
     officialLinks: [
       {
         label: "PhilHealth Official Website (philhealth.gov.ph)",
         url: "https://www.philhealth.gov.ph",
-        note: "Log in to Online Services > Member Portal to choose your accredited Konsulta provider.",
+        note: "Use the Member Portal to register with a YAKAP clinic or check your PhilHealth number.",
       },
     ],
     requirements: [
       {
-        id: "konsulta-pin",
+        id: "yakap-pin",
         title: "PhilHealth Identification Number (PIN)",
         plainMeaning:
-          "Your 12-digit PhilHealth member number (found on your PhilHealth ID or Member Data Record).",
+          "Your 12-digit PhilHealth member number (found on your PhilHealth ID or Member Data Record). No PIN yet? Get one at any PhilHealth office or the Member Portal.",
       },
       {
-        id: "konsulta-provider",
-        title: "Registered Accredited Konsulta Clinic or RHU",
+        id: "yakap-clinic",
+        title: "Your Chosen YAKAP Clinic",
         plainMeaning:
-          "Your selected primary care clinic saved under the Konsulta module in the PhilHealth Member Portal (or registered at the RHU).",
+          "Pick one accredited YAKAP clinic. You can switch any time before your first visit; after it, transfers are allowed only from October to December and take effect January 1.",
       },
       {
-        id: "konsulta-atc",
-        title: "Authorization Transaction Code (ATC)",
-        plainMeaning:
-          "A visit code generated from the PhilHealth Member Portal or with the clinic staff's help on the day of your checkup.",
-      },
-      {
-        id: "konsulta-id",
+        id: "yakap-id",
         title: "Valid Government ID or PhilHealth ID",
         plainMeaning:
-          "Any official ID so the clinic reception desk can verify your identity before your checkup or lab exam.",
+          "Any official ID so the clinic can verify your identity before your checkup or lab test.",
+      },
+      {
+        id: "yakap-rx",
+        title: "YAKAP Doctor's Prescription (for free medicines)",
+        plainMeaning:
+          "Issued by your accredited YAKAP doctor through the GAMOT app. Bring it to an accredited GAMOT pharmacy to get your medicines free.",
       },
     ],
     steps: [
       {
         stepNumber: 1,
-        title: "Check your PhilHealth PIN and membership",
+        title: "Get your PhilHealth number (PIN)",
         description:
-          "Ensure you have your 12-digit PhilHealth Identification Number ready before visiting or logging into the portal.",
+          "Find it on your PhilHealth ID or Member Data Record. If you don't have one, register at any PhilHealth office or the Member Portal.",
       },
       {
         stepNumber: 2,
-        title: "Register with a nearby Konsulta clinic or RHU",
+        title: "Register with one YAKAP clinic",
         description:
-          "Open philhealth.gov.ph (Online Services > Member Portal) to select your preferred accredited Konsulta Clinic or Rural Health Unit (RHU).",
+          "Use the eGovPH app, the PhilHealth Member Portal, a PhilHealth office, or ask an accredited YAKAP clinic directly. Each family member registers separately.",
       },
       {
         stepNumber: 3,
-        title: "Generate your visit code (ATC)",
+        title: "Complete your first visit",
         description:
-          "Get an Authorization Transaction Code (ATC) through the Member Portal, or ask the Konsulta clinic desk to assist you upon arrival.",
+          "Your registration is completed at your first visit (First Patient Encounter) to the clinic you chose. Bring your ID and PIN.",
       },
       {
         stepNumber: 4,
-        title: "Walk in for your doctor consultation",
+        title: "Get your free lab tests and screenings",
         description:
-          "Present your ID and ATC at the clinic reception desk for your free initial health screening and doctor checkup.",
+          "Your YAKAP doctor orders the covered lab tests and, if you are at risk, free screening for breast, liver, lung, or colorectal cancer.",
       },
       {
         stepNumber: 5,
-        title: "Complete covered labs and claim basic medicines",
+        title: "Claim free medicines at a GAMOT pharmacy",
         description:
-          "Present your doctor's orders at the clinic's accredited lab or pharmacy desk so covered tests and medicines are provided free of charge.",
+          "Bring your YAKAP doctor's GAMOT prescription to an accredited pharmacy. Up to ₱20,000 worth of listed medicines per person each year is free.",
+      },
+    ],
+  },
+  {
+    slug: "doh-cancer-assistance-fund",
+    group: "national",
+    plainTitle: "Cancer Tests, Chemotherapy, Radiation & Medicines",
+    agencyName: "DOH Cancer Assistance Fund",
+    officialFullName: "Cancer Assistance Fund (CAF) — Department of Health",
+    oneLineSummary:
+      "Up to ₱150,000 for cancer tests, chemotherapy, radiation, and medicines at 36 DOH hospitals.",
+    overviewSummary:
+      "The DOH Cancer Assistance Fund helps cancer patients, survivors, and people at high risk pay for diagnostic tests, chemotherapy, radiation therapy, and selected medicines—up to ₱150,000. It works on top of PhilHealth and Malasakit assistance, and is processed by the social worker at one of 36 DOH-designated hospitals.",
+    hospitalEligibilityNote:
+      "Covers 8 priority cancer groups: breast, childhood, gynecologic, liver, adult blood, head and neck, lung, and prostate, kidney, and urinary bladder cancers. The fund can only be used at the 36 hospitals listed on this page.",
+    channel: "Walk-In",
+    channelSummary:
+      "Walk-In at the Medical Social Service office of one of the 36 Cancer Assistance Fund hospitals.",
+    filterChannels: ["walk-in-courier"],
+    searchKeywords: [
+      "cancer",
+      "caf",
+      "cancer assistance fund",
+      "chemotherapy",
+      "chemo",
+      "radiation",
+      "oncology",
+      "breast cancer",
+      "leukemia",
+      "lung cancer",
+      "doh",
+      "walk-in",
+    ],
+    contacts: [
+      {
+        id: "caf-where",
+        label: "Where to Go",
+        value: "Medical Social Service office of a Cancer Assistance Fund hospital",
+        helperText: "A social worker assesses your request. See the full list of 36 hospitals below.",
+        copyLabel: "Copy Where to Go",
+      },
+    ],
+    locations: {
+      title: "The 36 Cancer Assistance Fund hospitals",
+      note: "As announced by the DOH in July 2026.",
+      groups: [
+        {
+          region: "Metro Manila (NCR)",
+          places: [
+            "Philippine General Hospital",
+            "National Kidney and Transplant Institute",
+            "Philippine Children's Medical Center",
+            "Lung Center of the Philippines",
+            "National Children's Hospital",
+            "Amang Rodriguez Memorial Medical Center",
+            "East Avenue Medical Center",
+            "Jose R. Reyes Memorial Medical Center",
+            "Rizal Medical Center",
+            "Tondo Medical Center",
+          ],
+        },
+        {
+          region: "Luzon",
+          places: [
+            "Baguio General Hospital and Medical Center",
+            "Region I Medical Center",
+            "Ilocos Training and Regional Medical Center",
+            "Mariano Marcos Memorial Hospital and Medical Center",
+            "Cagayan Valley Medical Center",
+            "Region II Trauma and Medical Center",
+            "Jose B. Lingad Memorial Regional Hospital",
+            "Bataan General Hospital and Medical Center",
+            "Dr. Paulino J. Garcia Memorial Research and Medical Center",
+            "Batangas Medical Center",
+            "Oriental Mindoro Provincial Hospital",
+            "Bicol Medical Center",
+            "Bicol Regional Hospital and Medical Center",
+          ],
+        },
+        {
+          region: "Visayas",
+          places: [
+            "Western Visayas Medical Center",
+            "Angel Salazar Memorial General Hospital",
+            "Corazon Locsin Montelibano Memorial Regional Hospital",
+            "Vicente Sotto Memorial Medical Center",
+            "Eastern Visayas Medical Center",
+          ],
+        },
+        {
+          region: "Mindanao",
+          places: [
+            "Zamboanga City Medical Center",
+            "Cotabato Sanitarium and General Hospital",
+            "Northern Mindanao Medical Center",
+            "Amai Pakpak Medical Center",
+            "Southern Philippines Medical Center",
+            "Davao Regional Medical Center",
+            "Cotabato Regional and Medical Center",
+            "Democrito O. Plaza Memorial Provincial Hospital",
+          ],
+        },
+      ],
+    },
+    officialLinks: [],
+    requirements: [
+      {
+        id: "caf-abstract",
+        title: "Medical Abstract",
+        plainMeaning:
+          "A written summary from your doctor of the cancer diagnosis and the treatment needed.",
+      },
+      {
+        id: "caf-plan",
+        title: "Doctor's Prescription or Treatment Plan",
+        plainMeaning:
+          "The prescription, chemotherapy protocol, or treatment plan from your oncologist, showing the tests, medicines, or procedures to be covered.",
+      },
+    ],
+    steps: [
+      {
+        stepNumber: 1,
+        title: "Make sure your hospital is on the list",
+        description:
+          "The fund can only be used at the 36 DOH-designated hospitals listed on this page.",
+      },
+      {
+        stepNumber: 2,
+        title: "Get your documents from your doctor",
+        description:
+          "Ask your oncologist for your Medical Abstract and your prescription or treatment plan.",
+      },
+      {
+        stepNumber: 3,
+        title: "Go to the Medical Social Service office",
+        description:
+          "A social worker assesses your situation and helps you fill out the request.",
+      },
+      {
+        stepNumber: 4,
+        title: "Wait for your request to be approved",
+        description:
+          "Your documents are evaluated before approval. The DOH has directed hospitals to process these requests quickly.",
+      },
+      {
+        stepNumber: 5,
+        title: "Use the assistance at the hospital",
+        description:
+          "Once approved, the fund is applied to your covered tests, chemotherapy, radiation, or medicines at that hospital.",
+      },
+    ],
+  },
+  {
+    slug: "owwa-medplus",
+    group: "national",
+    plainTitle: "Extra Hospital Bill Help for OFWs",
+    agencyName: "OWWA MEDplus",
+    officialFullName:
+      "Supplementary Medical Assistance (MEDplus) — Overseas Workers Welfare Administration",
+    oneLineSummary:
+      "Up to ₱50,000 on top of PhilHealth for OWWA members hospitalized for a serious illness.",
+    overviewSummary:
+      "MEDplus helps OWWA-member OFWs and their qualified dependents pay hospital bills for a serious (\"dreaded\") disease. It pays an amount equal to the PhilHealth case rate benefit, up to ₱50,000 per OFW member. Apply in person at an OWWA Regional Welfare Office—there are no fees.",
+    hospitalEligibilityNote:
+      "Only for OWWA members and their qualified dependents. Claim the hospital stay under PhilHealth first, because you need PhilHealth's Benefit Payment Notice to apply. For illnesses MEDplus does not cover, ask the same office about OWWA Welfare Assistance (medical).",
+    channel: "Walk-In",
+    channelSummary:
+      "Walk-In at an OWWA Regional Welfare Office (Social Benefits Unit), Monday to Friday, 8:00 AM – 5:00 PM.",
+    filterChannels: ["walk-in-courier"],
+    searchKeywords: [
+      "owwa",
+      "medplus",
+      "ofw",
+      "overseas filipino worker",
+      "seafarer",
+      "seaman",
+      "hospital bill",
+      "dreaded disease",
+      "welfare assistance",
+      "walk-in",
+    ],
+    contacts: [
+      {
+        id: "owwa-rwo",
+        label: "Where to Apply",
+        value: "OWWA Regional Welfare Office (RWO) – Social Benefits Unit",
+        helperText:
+          "Open Monday to Friday, 8:00 AM – 5:00 PM. No fees. The assistance is released about 3 weeks after approval.",
+        copyLabel: "Copy Office Name",
+      },
+    ],
+    officialLinks: [
+      {
+        label: "OWWA Official Website (owwa.gov.ph)",
+        url: "https://owwa.gov.ph",
+        note: "Find the address of your nearest OWWA Regional Welfare Office.",
+      },
+    ],
+    requirements: [
+      {
+        id: "mp-membership-record",
+        title: "OFW Membership Record (MR)",
+        plainMeaning:
+          "Proof that the OFW is an OWWA member. The Regional Welfare Office issues this when you apply.",
+      },
+      {
+        id: "mp-passport",
+        title: "Copy of the OFW's Passport or Seaman's Book (SIRB)",
+        plainMeaning: "A photocopy of the OFW member's passport, or Seaman's Identification Record Book for seafarers.",
+      },
+      {
+        id: "mp-ids",
+        title: "2 Valid IDs and One 1x1 ID Picture of the Claimant",
+        plainMeaning: "Two government or company IDs and one 1x1 photo of the person filing the claim.",
+      },
+      {
+        id: "mp-bpn",
+        title: "PhilHealth Benefit Payment Notice (BPN)",
+        plainMeaning:
+          "PhilHealth's notice of what it paid for the hospital stay. Get this from PhilHealth after the claim is processed.",
+      },
+      {
+        id: "mp-medcert",
+        title: "Medical Certificate Showing Date(s) of Procedure",
+        plainMeaning:
+          "Signed by the attending doctor of the hospital or clinic, showing the dates of treatment or procedure.",
+      },
+      {
+        id: "mp-spa",
+        title: "Notarized Special Power of Attorney (only if the OFW is abroad)",
+        plainMeaning:
+          "Needed only when the OFW is abroad and a next-of-kin files the claim. The OFW signs it and it is notarized.",
+      },
+      {
+        id: "mp-relationship",
+        title: "Proof of Relationship to the OFW (PSA)",
+        plainMeaning:
+          "From PSA or the Local Civil Registry: the OFW's CENOMAR if single, the Marriage Certificate, the OFW's Birth Certificate if a parent is filing, or for the OFW's child, the child's birth certificate and the deceased spouse's death certificate.",
+      },
+    ],
+    steps: [
+      {
+        stepNumber: 1,
+        title: "Get your PhilHealth and medical papers",
+        description:
+          "After the hospital stay, secure PhilHealth's Benefit Payment Notice and a medical certificate with the date(s) of procedure.",
+      },
+      {
+        stepNumber: 2,
+        title: "Go to the OWWA Regional Welfare Office",
+        description:
+          "Visit Monday to Friday, 8:00 AM – 5:00 PM, and get a queue number.",
+      },
+      {
+        stepNumber: 3,
+        title: "Present the OFW's ID and get the application form",
+        description:
+          "Staff check the OFW's membership, issue the Membership Record, and give you the form and checklist if you qualify.",
+      },
+      {
+        stepNumber: 4,
+        title: "Submit the form and documents",
+        description:
+          "Staff review your documents (about 15 minutes) and tell you whether the claim is approved.",
+      },
+      {
+        stepNumber: 5,
+        title: "Claim your financial assistance",
+        description:
+          "For approved claims, the assistance is released in about 3 weeks. There are no fees.",
+      },
+    ],
+  },
+  {
+    slug: "senior-pwd-discount",
+    group: "national",
+    plainTitle: "20% Off Medicines & Hospital Bills for Seniors and PWDs",
+    agencyName: "Senior Citizen & PWD Discount",
+    officialFullName:
+      "20% Discount and VAT Exemption — RA 9994 (Senior Citizens) and RA 10754 (Persons with Disability)",
+    oneLineSummary:
+      "By law, seniors (60+) and PWDs get 20% off plus no VAT on medicines, hospital bills, and lab tests.",
+    overviewSummary:
+      "Senior citizens aged 60 and above and persons with disability are entitled by law to a 20% discount and exemption from the 12% VAT on medicines, hospital bills, and laboratory and diagnostic tests. There is nothing to apply for—just present your ID at the pharmacy, laboratory, or hospital billing desk.",
+    hospitalEligibilityNote:
+      "In hospitals, the discount must be applied before discharge and is deducted before PhilHealth benefits. A patient who is both a senior and a PWD gets only one 20% discount. Seniors refused the discount on medicines can file a complaint with their city or municipal Office for Senior Citizens Affairs (OSCA).",
+    channel: "Walk-In",
+    channelSummary:
+      "No application needed. Present your ID at the pharmacy counter, laboratory, or hospital billing desk before paying.",
+    filterChannels: ["walk-in-courier"],
+    searchKeywords: [
+      "senior citizen",
+      "senior",
+      "pwd",
+      "person with disability",
+      "discount",
+      "20%",
+      "vat",
+      "osca",
+      "pdao",
+      "medicines",
+      "pharmacy",
+      "drugstore",
+      "hospital bill",
+      "lab test",
+    ],
+    contacts: [
+      {
+        id: "discount-ids",
+        label: "Where to Get Your ID",
+        value:
+          "Seniors: Office for Senior Citizens Affairs (OSCA) of your city or municipality · PWDs: your city or municipal PWD Affairs Office (PDAO) or Social Welfare Office",
+        copyLabel: "Copy Where to Get ID",
+      },
+    ],
+    hideRequestTool: true,
+    officialLinks: [
+      {
+        label: "PhilHealth: How Senior and PWD Discounts Apply to Hospital Bills",
+        url: "https://www.philhealth.gov.ph/news/2023/seniorpwd_discounts.pdf",
+        note: "Official explanation of the order of deductions on your hospital bill.",
+      },
+    ],
+    requirements: [
+      {
+        id: "sd-senior-id",
+        title: "Senior Citizen ID (for seniors 60+)",
+        plainMeaning:
+          "The ID from your city or municipal OSCA or barangay. Your Philippine passport or another government document showing your age is also accepted.",
+      },
+      {
+        id: "sd-pwd-id",
+        title: "PWD ID (for persons with disability)",
+        plainMeaning: "Issued by your city or municipal PWD Affairs Office (PDAO) or Social Welfare Office.",
+      },
+      {
+        id: "sd-prescription",
+        title: "Doctor's Prescription (for prescription medicines only)",
+        plainMeaning:
+          "Needed when buying prescription medicines. Not needed for over-the-counter medicines.",
+      },
+    ],
+    steps: [
+      {
+        stepNumber: 1,
+        title: "Bring your ID (and prescription)",
+        description:
+          "Bring your Senior Citizen or PWD ID, plus your doctor's prescription if you are buying prescription medicines.",
+      },
+      {
+        stepNumber: 2,
+        title: "Ask for the discount before you pay",
+        description:
+          "Present your ID at the pharmacy, laboratory, or hospital billing desk. You should get 20% off and no 12% VAT.",
+      },
+      {
+        stepNumber: 3,
+        title: "In hospitals, check your bill before discharge",
+        description:
+          "The discount must appear on your Statement of Account before discharge, deducted before PhilHealth benefits.",
       },
     ],
   },

@@ -6,7 +6,7 @@ import { ChannelBadge } from "@/components/ChannelBadge";
 import { CopyButton } from "@/components/CopyButton";
 import { RequestLetterGenerator } from "@/components/RequestLetterGenerator";
 import { RequirementChecklist } from "@/components/RequirementChecklist";
-import { PROGRAMS, getProgramBySlug } from "@/data/programs";
+import { PROGRAMS, getProgramBySlug, type AssistanceProgram } from "@/data/programs";
 
 export function generateStaticParams() {
   return PROGRAMS.map((program) => ({
@@ -32,12 +32,62 @@ export async function generateMetadata({
   };
 }
 
-const PAGE_SECTIONS = [
-  { id: "inquire-heading", label: "Where to submit" },
+const ALL_SECTIONS = [
+  { id: "inquire-heading", label: "Where to go" },
   { id: "write-heading", label: "Write request" },
   { id: "checklist-heading", label: "Documents" },
   { id: "steps-heading", label: "Steps" },
-];
+] as const;
+
+type SectionId = (typeof ALL_SECTIONS)[number]["id"];
+
+function LocationList({ locations }: { locations: NonNullable<AssistanceProgram["locations"]> }) {
+  const total = locations.groups.reduce((sum, group) => sum + group.places.length, 0);
+  return (
+    <div className="mt-6 rounded-2xl border border-line p-4 sm:p-5">
+      <h3 className="text-base font-bold text-ink">{locations.title}</h3>
+      <p className="mt-0.5 text-sm text-subtle">
+        {total} hospitals · {locations.note}
+      </p>
+      <div className="mt-4 space-y-2.5">
+        {locations.groups.map((group, index) => (
+          <details
+            key={group.region}
+            open={index === 0}
+            className="group rounded-xl bg-canvas ring-1 ring-line open:bg-white"
+          >
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 font-semibold text-ink [&::-webkit-details-marker]:hidden">
+              <span>
+                {group.region}{" "}
+                <span className="font-medium text-subtle">({group.places.length})</span>
+              </span>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-5 w-5 shrink-0 text-brand transition-transform group-open:rotate-180"
+              >
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </summary>
+            <ul className="grid gap-x-6 gap-y-1.5 px-4 pb-4 text-sm text-body sm:grid-cols-2">
+              {group.places.map((place) => (
+                <li key={place} className="flex gap-2">
+                  <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" />
+                  {place}
+                </li>
+              ))}
+            </ul>
+          </details>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function SectionHeader({
   id,
@@ -100,6 +150,11 @@ async function ProgramDetailContent({
   if (!program) {
     notFound();
   }
+
+  const sections = ALL_SECTIONS.filter(
+    (section) => !(section.id === "write-heading" && program.hideRequestTool)
+  );
+  const sectionNumber = (id: SectionId) => sections.findIndex((s) => s.id === id) + 1;
 
   const groupLabel =
     program.group === "national"
@@ -178,7 +233,7 @@ async function ProgramDetailContent({
 
           <nav aria-label="On this page" className="mt-6">
             <ul className="flex flex-wrap gap-2">
-              {PAGE_SECTIONS.map((section, index) => (
+              {sections.map((section, index) => (
                 <li key={section.id}>
                   <a
                     href={`#${section.id}`}
@@ -207,7 +262,7 @@ async function ProgramDetailContent({
         >
           <SectionHeader
             id="inquire-heading"
-            number={1}
+            number={sectionNumber("inquire-heading")}
             title={<>Where &amp; How to Inquire</>}
             description={`Verified submission details for ${program.agencyName}. Tap copy to save them to your phone.`}
           />
@@ -233,6 +288,8 @@ async function ProgramDetailContent({
               </li>
             ))}
           </ul>
+
+          {program.locations && <LocationList locations={program.locations} />}
 
           {program.officialLinks.length > 0 && (
             <ul className="mt-6 grid gap-3 sm:grid-cols-2">
@@ -262,13 +319,14 @@ async function ProgramDetailContent({
         </section>
 
         {/* 2. Request letter & message generator */}
+        {!program.hideRequestTool && (
         <section
           aria-labelledby="write-heading"
           className="rounded-3xl border-2 border-brand/30 bg-white p-5 shadow-card sm:p-8"
         >
           <SectionHeader
             id="write-heading"
-            number={2}
+            number={sectionNumber("write-heading")}
             title={
               program.requestLetter
                 ? "Create Your Request Letter & Message"
@@ -289,6 +347,7 @@ async function ProgramDetailContent({
             <RequestLetterGenerator program={program} />
           </div>
         </section>
+        )}
 
         {/* 3. Checklist */}
         <section
@@ -297,7 +356,7 @@ async function ProgramDetailContent({
         >
           <SectionHeader
             id="checklist-heading"
-            number={3}
+            number={sectionNumber("checklist-heading")}
             title={<>&ldquo;Zero Pabalik-Balik&rdquo; Requirements Checklist</>}
             description="Tap each document once you have it ready. Your progress is saved on this device."
           />
@@ -316,9 +375,9 @@ async function ProgramDetailContent({
         >
           <SectionHeader
             id="steps-heading"
-            number={4}
-            title="Step-by-Step Application Guide"
-            description="Follow these steps in order, from preparing your documents to presenting your Guarantee Letter or endorsement at the billing desk."
+            number={sectionNumber("steps-heading")}
+            title="Step-by-Step Guide"
+            description={`Follow these ${program.steps.length} steps in order.`}
           />
 
           <ol className="mt-7">

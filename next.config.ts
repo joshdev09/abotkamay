@@ -6,6 +6,16 @@ const nextConfig: NextConfig = {
     agentFeedback: true,
   },
   cacheComponents: true,
+  async redirects() {
+    return [
+      {
+        // PhilHealth Konsulta was renamed YAKAP in 2025
+        source: "/programs/philhealth-konsulta",
+        destination: "/programs/philhealth-yakap",
+        permanent: true,
+      },
+    ];
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {
