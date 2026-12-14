@@ -1,12 +1,11 @@
-export type ProgramCategory =
-  | "lab-tests"
-  | "hospital-bills"
-  | "medicines-dialysis";
+export type ProgramGroup = "national" | "guarantee-letter";
 
-export type ApplicationChannel =
-  | "Walk-In"
+export type SubmissionChannel =
   | "Online Portal"
-  | "Email / Courier";
+  | "Email"
+  | "Viber"
+  | "Courier / LBC"
+  | "Walk-In";
 
 export interface RequirementItem {
   id: string;
@@ -15,61 +14,185 @@ export interface RequirementItem {
 }
 
 export interface ApplicationStep {
-  stepNumber: 1 | 2 | 3 | 4;
+  stepNumber: 1 | 2 | 3 | 4 | 5;
   title: string;
   description: string;
 }
 
+export interface CopyableContact {
+  id: string;
+  label: string;
+  value: string;
+  helperText?: string;
+  copyLabel: string;
+}
+
+export interface OfficialLink {
+  label: string;
+  url: string;
+  note: string;
+}
+
 export interface AssistanceProgram {
   slug: string;
+  group: ProgramGroup;
   plainTitle: string;
-  officialName: string;
+  agencyName: string;
   officialFullName: string;
   oneLineSummary: string;
   overviewSummary: string;
-  qualificationSummary: string;
-  channel: ApplicationChannel;
-  channelDetails: string;
-  categories: ProgramCategory[];
+  hospitalEligibilityNote: string;
+  channel: SubmissionChannel;
+  channelSummary: string;
+  filterChannels: Array<"online-email-viber" | "walk-in-courier">;
   searchKeywords: string[];
-  publicHospitalGuidance: string;
-  privateHospitalGuidance: string;
-  officialPortal: {
-    label: string;
-    url: string;
-    note: string;
+  contacts: CopyableContact[];
+  messageTemplate?: {
+    title: string;
+    description: string;
+    text: string;
   };
+  officialLinks: OfficialLink[];
   requirements: RequirementItem[];
   steps: ApplicationStep[];
 }
 
-export const CATEGORY_OPTIONS: ReadonlyArray<{
-  id: "all" | ProgramCategory;
+export type QuickFilterId =
+  | "all"
+  | "national"
+  | "guarantee-letter"
+  | "online-email-viber"
+  | "walk-in-courier";
+
+export const QUICK_FILTERS: ReadonlyArray<{
+  id: QuickFilterId;
   label: string;
 }> = [
   { id: "all", label: "All Programs" },
-  { id: "lab-tests", label: "Lab Tests & Scans" },
-  { id: "hospital-bills", label: "Hospital Bills" },
-  { id: "medicines-dialysis", label: "Medicines & Dialysis" },
+  { id: "national", label: "National Agencies" },
+  { id: "guarantee-letter", label: "Senate & Congressional GLs" },
+  { id: "online-email-viber", label: "Online / Email / Viber" },
+  { id: "walk-in-courier", label: "Walk-In / Courier" },
 ];
+
+const STANDARD_GL_REQUIREMENTS: RequirementItem[] = [
+  {
+    id: "request-letter",
+    title: "Signed Request Letter",
+    plainMeaning:
+      "A short letter addressed to the Senator or office asking for medical assistance, signed by the patient or family caregiver with your address and active mobile number.",
+  },
+  {
+    id: "medical-abstract",
+    title: "Medical Certificate or Clinical Abstract",
+    plainMeaning:
+      "A written medical summary signed by your attending doctor stating the diagnosis and treatment needed, including the doctor's PRC license number.",
+  },
+  {
+    id: "hospital-bill-quotation",
+    title: "Hospital Bill (SOA) or Official Cost Quotation",
+    plainMeaning:
+      "The hospital Statement of Account (SOA) showing your unpaid balance after PhilHealth, or a price quotation from the clinic, lab, or pharmacy.",
+  },
+  {
+    id: "certificate-of-indigency",
+    title: "Barangay Certificate of Indigency",
+    plainMeaning:
+      "A free certificate from your Barangay Hall stating that the patient and family need financial assistance for medical expenses.",
+  },
+  {
+    id: "valid-ids",
+    title: "Valid IDs of Patient and Representative",
+    plainMeaning:
+      "Clear photocopies of government-issued IDs for both the patient and the relative or caregiver submitting the request.",
+  },
+];
+
+function buildEmailGlTemplate(recipientTitle: string): {
+  title: string;
+  description: string;
+  text: string;
+} {
+  return {
+    title: "Patient Details Email Template",
+    description:
+      "Copy and fill in these patient details before sending your scanned PDFs or photos by email.",
+    text: `Subject: Request for Medical Assistance (Guarantee Letter) – [Patient Full Name]
+
+Dear ${recipientTitle},
+
+I am writing to respectfully request medical assistance for the patient below:
+
+- Patient Full Name: [Full Name]
+- Date of Birth / Age: [Month Day, Year / Age]
+- Complete Home Address: [House No., Street, Barangay, City/Municipality, Province]
+- Mobile Number: [09XX-XXX-XXXX]
+- Email Address: [Your Email]
+- Diagnosis / Medical Need: [e.g., Hospital confinement / Dialysis / Lab test / Chemotherapy]
+- Hospital or Clinic Name: [Full Hospital Name]
+- Total Amount Requested / Remaining Bill: [PHP Amount]
+
+Attached are the Request Letter, Medical Abstract/Certificate, Hospital Bill/Quotation, Barangay Certificate of Indigency, and Valid IDs.
+
+Thank you very much.`,
+  };
+}
+
+function buildEmailGlSteps(
+  officeLabel: string,
+  emailAddress: string
+): ApplicationStep[] {
+  return [
+    {
+      stepNumber: 1,
+      title: "Confirm your hospital accepts Guarantee Letters",
+      description:
+        "Ask your hospital Billing or Social Service desk if they accept a Guarantee Letter (GL) from this Senate office, and note the exact hospital payee name.",
+    },
+    {
+      stepNumber: 2,
+      title: "Prepare and check all 5 documents",
+      description:
+        "Gather your signed Request Letter, doctor's Medical Abstract/Certificate, Hospital Bill or Quotation, Barangay Certificate of Indigency, and Valid IDs.",
+    },
+    {
+      stepNumber: 3,
+      title: "Take clear photos or PDF scans of every page",
+      description:
+        "Make sure all signatures, doctor PRC numbers, and hospital bill amounts are bright, uncropped, and easy to read.",
+    },
+    {
+      stepNumber: 4,
+      title: `Email your packet to ${emailAddress}`,
+      description: `Use the template above to send your patient details and attached requirements to ${officeLabel} (${emailAddress}).`,
+    },
+    {
+      stepNumber: 5,
+      title: "Present your Guarantee Letter at the billing desk",
+      description:
+        "Monitor your email for approval, then print or forward the issued Guarantee Letter to the hospital billing or cashier desk to deduct it from your bill.",
+    },
+  ];
+}
 
 export const PROGRAMS: AssistanceProgram[] = [
   {
     slug: "doh-maifip",
+    group: "national",
     plainTitle: "Hospital Bills, Lab Tests & Medicines",
-    officialName: "DOH MAIFIP",
+    agencyName: "DOH MAIFIP",
     officialFullName:
       "Medical Assistance to Indigent and Financially Incapacitated Patients (Malasakit Center)",
     oneLineSummary:
-      "Helps pay remaining hospital bills, laboratory tests, surgeries, and medicines after PhilHealth.",
+      "Covers hospital bills, lab tests, procedures, and medicines via Malasakit Centers and DOH partner hospitals.",
     overviewSummary:
-      "DOH MAIFIP pays for hospital confinement bills, diagnostic scans, surgeries, dialysis, and medicines that PhilHealth does not fully cover. Assistance is issued as a Guarantee Letter or hospital credit applied directly to your bill.",
-    qualificationSummary:
-      "Open to indigent or financially struggling Filipino patients—including senior citizens, PWDs, and working families facing heavy medical costs—whose expenses exceed what they can pay out of pocket.",
+      "DOH MAIFIP helps pay hospital confinement bills, diagnostic scans, surgeries, dialysis, and medicines that PhilHealth does not fully cover. Assistance is processed through hospital Malasakit Centers, Medical Social Service desks, or Provincial DOH Offices and applied directly to your bill.",
+    hospitalEligibilityNote:
+      "Works across DOH-retained public hospitals and accredited partner facilities. Before lining up, check whether your hospital is listed in the official DOH Hospitals Directory.",
     channel: "Walk-In",
-    channelDetails:
-      "Apply in person at the Malasakit Center or Medical Social Service desk inside a DOH or partner hospital.",
-    categories: ["hospital-bills", "lab-tests", "medicines-dialysis"],
+    channelSummary:
+      "Walk-In at a Hospital Malasakit Center, Medical Social Service (MSS) Desk, or Provincial DOH Office (PDOHO).",
+    filterChannels: ["walk-in-courier"],
     searchKeywords: [
       "doh",
       "maifip",
@@ -77,482 +200,1029 @@ export const PROGRAMS: AssistanceProgram[] = [
       "hospital bill",
       "lab test",
       "scan",
-      "x-ray",
-      "ct scan",
-      "mri",
-      "surgery",
-      "dialysis",
-      "chemotherapy",
       "medicines",
+      "dialysis",
+      "mss",
+      "pdoho",
+      "walk-in",
       "public hospital",
-      "private hospital",
-      "indigent",
       "guarantee letter",
     ],
-    publicHospitalGuidance:
-      "Go directly to the hospital's Malasakit Center or Medical Social Service Office. DOH-retained and government hospitals accept MAIFIP Guarantee Letters and process endorsements on-site before you are discharged.",
-    privateHospitalGuidance:
-      "Ask the private hospital's Billing or Social Service desk first if they have an active DOH MAIFIP partnership. If they accept DOH Guarantee Letters, request the itemized bill and apply through a DOH Center for Health Development (regional office) or a participating Malasakit Center.",
-    officialPortal: {
-      label: "Department of Health Official Website (doh.gov.ph)",
-      url: "https://doh.gov.ph",
-      note: "Check official DOH announcements, MAIFIP guidelines, and regional Center for Health Development directories.",
-    },
+    contacts: [
+      {
+        id: "doh-desk",
+        label: "Where to Submit In Person",
+        value:
+          "Hospital Malasakit Center, Medical Social Service (MSS) Desk, or Provincial DOH Office (PDOHO)",
+        helperText:
+          "Go to the Malasakit Center or Medical Social Service office inside your hospital.",
+        copyLabel: "Copy Desk Name",
+      },
+    ],
+    officialLinks: [
+      {
+        label: "Check Accredited Facilities (DOH Hospitals Directory)",
+        url: "https://doh.gov.ph/doh-hospitals-directory",
+        note: "Verify if your public or partner hospital is listed under DOH.",
+      },
+    ],
     requirements: [
       {
-        id: "clinical-abstract",
+        id: "doh-med-cert",
         title: "Medical Certificate or Clinical Abstract",
         plainMeaning:
-          "A short written summary from your attending doctor explaining your diagnosis and treatment, signed with the doctor's PRC license number.",
+          "A doctor's written summary of the patient's illness and treatment plan, signed with the doctor's PRC license number.",
       },
       {
-        id: "soa-quotation",
-        title: "Statement of Account (SOA) or Official Cost Quotation",
+        id: "doh-soa",
+        title: "Official Quotation or Hospital Bill (SOA)",
         plainMeaning:
-          "The itemized hospital bill showing your remaining balance after PhilHealth deductions, or a price quote from the lab or pharmacy.",
+          "Statement of Account (SOA) showing your remaining balance after PhilHealth, or an official price quote for labs or medicines.",
       },
       {
-        id: "valid-id",
-        title: "Valid Government-Issued ID",
+        id: "doh-ids",
+        title: "Valid Government ID (Patient & Representative)",
         plainMeaning:
-          "One photocopy and original ID of the patient, plus the ID of the family caregiver (bantay) submitting the papers.",
+          "Photocopies and originals of valid IDs for the patient and the caregiver (bantay) applying on their behalf.",
       },
       {
-        id: "indigency-proof",
-        title: "Barangay Certificate of Indigency or 4Ps ID",
+        id: "doh-indigency",
+        title: "Barangay Certificate of Indigency",
         plainMeaning:
-          "A free paper from your Barangay Hall stating that the patient needs financial assistance for medical care (or your 4Ps ID if enrolled).",
-      },
-      {
-        id: "prescription-lab-request",
-        title: "Doctor's Prescription or Laboratory Request (if outpatient)",
-        plainMeaning:
-          "Needed only if you are claiming help for medicines, blood tests, or scans outside an inpatient room.",
+          "A free certificate from your Barangay Hall confirming the family needs financial assistance for medical care.",
       },
     ],
     steps: [
       {
         stepNumber: 1,
-        title: "Gather your medical and ID papers first",
+        title: "Verify your hospital in the DOH directory",
         description:
-          "Ask your doctor for a signed Clinical Abstract with their PRC license number, get an updated Statement of Account (SOA) from billing, and secure a Barangay Certificate of Indigency.",
+          "Check doh.gov.ph/doh-hospitals-directory or ask your hospital billing desk if they process DOH MAIFIP assistance.",
       },
       {
         stepNumber: 2,
-        title: "Visit the Malasakit Center or Medical Social Service desk",
+        title: "Complete your four core documents",
         description:
-          "Bring your folder of documents to the Malasakit Center inside your government hospital (or ask your private hospital billing desk if they accept DOH MAIFIP Guarantee Letters).",
+          "Secure your signed Medical Certificate/Clinical Abstract, updated Statement of Account (SOA) or quotation, valid IDs, and Barangay Certificate of Indigency.",
       },
       {
         stepNumber: 3,
-        title: "Complete the social worker interview",
+        title: "Visit the Malasakit Center or MSS Desk",
         description:
-          "A licensed medical social worker will review your household income, family size, and remaining bill to determine the approved MAIFIP coverage amount.",
+          "Walk in at the hospital Malasakit Center, Medical Social Service (MSS) Desk, or Provincial DOH Office (PDOHO) with your complete folder.",
       },
       {
         stepNumber: 4,
-        title: "Present the Guarantee Letter at the hospital cashier",
+        title: "Complete the social worker assessment",
         description:
-          "Once approved, your Guarantee Letter or endorsement is deducted directly from your hospital bill or pharmacy charge—no cash passes through your hands.",
+          "Answer the medical social worker's brief interview so they can evaluate your financial need and approve your coverage amount.",
+      },
+      {
+        stepNumber: 5,
+        title: "Present your endorsement at hospital billing",
+        description:
+          "Once approved, your MAIFIP Guarantee Letter or endorsement is deducted straight from your hospital bill or cashier balance.",
       },
     ],
   },
   {
     slug: "pcso-map",
+    group: "national",
     plainTitle: "Confinement, Dialysis & Cancer Treatment Aid",
-    officialName: "PCSO MAP",
+    agencyName: "PCSO MAP",
     officialFullName:
-      "Philippine Charity Sweepstakes Office — Medical Access Program",
+      "Philippine Charity Sweepstakes Office — Medical Access Program (MAP)",
     oneLineSummary:
-      "Issues Guarantee Letters for hospital confinement, dialysis, chemotherapy, and specialty medicines.",
+      "Provides Guarantee Letters for confinement, dialysis, chemotherapy, and labs via the online portal.",
     overviewSummary:
-      "PCSO MAP provides financial help through a Guarantee Letter sent to partner public and private hospitals, dialysis clinics, and medicine providers. It covers hospital confinement balances, cancer treatments, dialysis, and specialized procedures.",
-    qualificationSummary:
-      "Available to all Filipino patients needing medical financial assistance—whether confined in a government or accredited private hospital—who submit complete clinical and billing documents.",
+      "PCSO MAP issues Guarantee Letters directly to partner hospitals, dialysis clinics, and pharmacies to cover confinement bills, cancer treatments, and procedures. Applications are filed online using PDF scans under 2 MB per file.",
+    hospitalEligibilityNote:
+      "Valid at PCSO Partner Health Facilities, including many government and accredited private hospitals. Confirm with your hospital Billing Desk that they accept PCSO Guarantee Letters before applying.",
     channel: "Online Portal",
-    channelDetails:
-      "Submit PDF scans online via the PCSO Online MAP Application portal, or apply in person at PCSO Branch Offices and Malasakit Centers.",
-    categories: ["hospital-bills", "lab-tests", "medicines-dialysis"],
+    channelSummary:
+      "Apply online via the PCSO Online MAP Application System (onlinemap.pcso.gov.ph or pcso.gov.ph under E-Services).",
+    filterChannels: ["online-email-viber"],
     searchKeywords: [
       "pcso",
       "map",
-      "imap",
-      "guarantee letter",
+      "online portal",
+      "onlinemap",
+      "otp",
+      "pdf",
       "hospital bill",
       "confinement",
       "dialysis",
       "chemotherapy",
-      "cancer",
-      "medicines",
       "lab test",
       "private hospital",
-      "public hospital",
-      "online portal",
+      "guarantee letter",
     ],
-    publicHospitalGuidance:
-      "Government hospitals accept PCSO MAP Guarantee Letters. You can submit documents online via PCSO E-Services or walk in at the hospital's Malasakit Center PCSO desk.",
-    privateHospitalGuidance:
-      "Many private hospitals and private dialysis or pharmacy partners accept PCSO Guarantee Letters. Confirm with your hospital's Billing Office that they are a PCSO Partner Health Facility before uploading your documents online.",
-    officialPortal: {
-      label: "PCSO Official Website & Online MAP Portal (pcso.gov.ph)",
-      url: "https://www.pcso.gov.ph",
-      note: "Select E-Services > Online MAP Application. Prepare PDF files under 2MB each before starting.",
-    },
+    contacts: [
+      {
+        id: "pcso-portal-url",
+        label: "PCSO Online MAP Application URL",
+        value: "https://www.onlinemap.pcso.gov.ph",
+        helperText:
+          "Also reachable via pcso.gov.ph under E-Services > Online MAP Application.",
+        copyLabel: "Copy Portal URL",
+      },
+    ],
+    officialLinks: [
+      {
+        label: "Open PCSO Online MAP Portal",
+        url: "https://www.onlinemap.pcso.gov.ph",
+        note: "Official online system for uploading PDF requirements and tracking requests.",
+      },
+      {
+        label: "PCSO Official Website (E-Services)",
+        url: "https://www.pcso.gov.ph",
+        note: "Main PCSO website with MAP guidelines and branch directory.",
+      },
+    ],
     requirements: [
       {
-        id: "map-form",
-        title: "Accomplished PCSO MAP Application Form",
+        id: "pcso-app-form",
+        title: "Duly Accomplished MAP Application Form",
         plainMeaning:
-          "The official request form available for free on pcso.gov.ph or at any PCSO branch and Malasakit Center.",
+          "The official PCSO medical request form filled out accurately (available on pcso.gov.ph).",
       },
       {
-        id: "clinical-abstract-pcso",
-        title: "Original or Certified Clinical Abstract / Discharge Summary",
+        id: "pcso-identity",
+        title: "Valid Proof of Patient Identity",
         plainMeaning:
-          "Your doctor's signed medical summary showing the patient's diagnosis, attending physician's full name, and PRC license number.",
+          "A government-issued ID of the patient (or Birth Certificate for infants and young children), plus the representative's valid ID.",
       },
       {
-        id: "billing-statement-pcso",
-        title: "Original Statement of Account (SOA) or Official Quotation",
+        id: "pcso-med-docs",
+        title: "Medical Abstract, Billing Statement, Prescriptions, or Lab Quotes",
         plainMeaning:
-          "A signed hospital bill showing your unpaid balance, or a price quotation from a PCSO-accredited pharmacy or dialysis center.",
+          "Signed doctor's Medical Abstract and Hospital Billing Statement (SOA), or prescriptions and lab quotations depending on your treatment.",
       },
       {
-        id: "patient-representative-ids",
-        title: "Valid ID of the Patient and Family Representative",
+        id: "pcso-pdf-limit",
+        title: "Under-2MB PDF Scans of Every Document",
         plainMeaning:
-          "Government ID, Senior Citizen ID, or Birth Certificate (for young children) of the patient, plus valid ID of the caregiver applying.",
-      },
-      {
-        id: "promissory-note-if-discharged",
-        title: "Notarized Promissory Note (only if already discharged)",
-        plainMeaning:
-          "Required only when the patient has already left the hospital with an unpaid balance and needs PCSO to settle the remaining amount.",
+          "All files must be converted into clear PDF files smaller than 2 MB each so the PCSO online portal accepts your upload.",
       },
     ],
     steps: [
       {
         stepNumber: 1,
-        title: "Confirm partner status and scan documents as PDFs",
+        title: "Prepare PDF files under 2 MB each",
         description:
-          "Verify that your hospital, lab, or pharmacy accepts PCSO Guarantee Letters, then scan each requirement into clear PDF files (under 2MB per file if applying online).",
+          "Scan your MAP Application Form, valid ID, Medical Abstract, and Hospital Billing Statement or quotation into clear PDF files (under 2 MB per file).",
       },
       {
         stepNumber: 2,
-        title: "Apply via the PCSO Online MAP Portal or branch desk",
+        title: "Open the PCSO Online MAP system and create an account",
         description:
-          "Go to pcso.gov.ph (E-Services > Online MAP Application) to register with an email OTP and get a queue number, or submit your folder at a PCSO branch or Malasakit Center.",
+          "Visit onlinemap.pcso.gov.ph (or pcso.gov.ph > E-Services > Online MAP Application) and register your applicant details.",
       },
       {
         stepNumber: 3,
-        title: "Wait for evaluation and Guarantee Letter approval",
+        title: "Verify your email and log in with OTP",
         description:
-          "PCSO staff verify your medical documents and issue an approved Guarantee Letter (GL) sent to your portal dashboard or email notification.",
+          "Confirm your email address and sign in using the One-Time Password (OTP) sent to your email or mobile number.",
       },
       {
         stepNumber: 4,
-        title: "Submit the Guarantee Letter to hospital billing",
+        title: "Fill out the form and upload your PDFs",
         description:
-          "Print or present the official PCSO Guarantee Letter at the hospital billing or partner pharmacy counter so the approved amount is credited to your account.",
+          "Select your partner healthcare facility and nature of medical request, upload each under-2MB PDF requirement, and submit.",
+      },
+      {
+        stepNumber: 5,
+        title: "Present your Guarantee Letter at hospital billing",
+        description:
+          "Once approved, download or print the PCSO Guarantee Letter from your account/email and hand it to your hospital billing or cashier desk.",
       },
     ],
   },
   {
     slug: "dswd-aics",
+    group: "national",
     plainTitle: "Emergency Medical, Lab & Medicine Assistance",
-    officialName: "DSWD AICS",
+    agencyName: "DSWD AICS",
     officialFullName:
       "Department of Social Welfare and Development — Assistance to Individuals in Crisis Situation",
     oneLineSummary:
-      "Provides Guarantee Letters or cash aid for urgent hospital bills, lab tests, and medicines.",
+      "Offers Guarantee Letters or cash aid for urgent hospital bills, lab tests, and medicines.",
     overviewSummary:
-      "DSWD AICS supports Filipino individuals and families facing sudden medical crises by paying for medicines, laboratory tests, dialysis, chemotherapy, or hospital bills. Aid is released either as a Guarantee Letter to the provider or direct cash assistance for smaller urgent needs.",
-    qualificationSummary:
-      "Open to indigent, vulnerable, or crisis-affected Filipinos—including low-income earners, solo parents, senior citizens, and PWDs—assessed by a DSWD social worker.",
+      "DSWD AICS helps individuals and families in sudden medical crisis pay for hospital bills, laboratory exams, dialysis, chemotherapy, and prescribed medicines. Assistance is given as a Guarantee Letter to the provider or cash aid after a social worker interview.",
+    hospitalEligibilityNote:
+      "Accepted at government hospitals and many participating private hospitals, diagnostic clinics, and pharmacies. Confirm with your hospital Billing Desk if they accept DSWD Guarantee Letters.",
     channel: "Walk-In",
-    channelDetails:
-      "Apply at a DSWD Crisis Intervention Unit (CIU), DSWD Field/SWAD Office, or the DSWD desk in a Malasakit Center.",
-    categories: ["hospital-bills", "lab-tests", "medicines-dialysis"],
+    channelSummary:
+      "Walk-In at a DSWD Crisis Intervention Unit (CIU) or Hospital Malasakit Center.",
+    filterChannels: ["walk-in-courier"],
     searchKeywords: [
       "dswd",
       "aics",
       "crisis",
-      "cash assistance",
+      "ciu",
+      "malasakit center",
+      "cash aid",
       "guarantee letter",
-      "lab test",
       "hospital bill",
+      "lab test",
       "medicines",
-      "dialysis",
-      "chemo",
-      "indigency",
-      "public hospital",
-      "private hospital",
       "walk-in",
     ],
-    publicHospitalGuidance:
-      "Public hospitals accept DSWD AICS Guarantee Letters, and many have a DSWD desk inside their Malasakit Center so you do not need to travel to a separate office.",
-    privateHospitalGuidance:
-      "Private hospitals often accept DSWD Guarantee Letters, especially for emergency or large hospital bills. Ask your private hospital billing office if they accept DSWD GLs before lining up at a DSWD Crisis Intervention Unit.",
-    officialPortal: {
-      label: "DSWD Official Website (dswd.gov.ph)",
-      url: "https://www.dswd.gov.ph",
-      note: "Find the nearest DSWD Field Office, Satellite Office, or Crisis Intervention Unit schedule in your region.",
-    },
+    contacts: [
+      {
+        id: "dswd-desk",
+        label: "Where to Apply In Person",
+        value:
+          "DSWD Crisis Intervention Unit (CIU) or DSWD Desk at a Hospital Malasakit Center",
+        helperText:
+          "Visit your regional DSWD Field Office CIU or the DSWD counter inside a Malasakit Center.",
+        copyLabel: "Copy Desk Name",
+      },
+    ],
+    officialLinks: [
+      {
+        label: "DSWD Official Website (dswd.gov.ph)",
+        url: "https://www.dswd.gov.ph",
+        note: "Check official DSWD Field Office locations and AICS guidelines.",
+      },
+    ],
     requirements: [
       {
-        id: "medical-cert-dswd",
-        title: "Recent Medical Certificate or Clinical Abstract",
+        id: "dswd-abstract",
+        title: "Medical Certificate or Clinical Abstract",
         plainMeaning:
-          "Issued within the last 3 to 6 months, signed by your doctor with their PRC license or PTR number clearly written.",
+          "Recent doctor-signed medical summary showing the diagnosis and physician's PRC license number.",
       },
       {
-        id: "prescription-or-soa-dswd",
-        title: "Hospital Bill (SOA), Prescription, or Lab Request with Cost",
+        id: "dswd-bill-quote",
+        title: "Hospital Bill (SOA) or Lab / Medicine Quotation",
         plainMeaning:
-          "An updated hospital billing statement for admitted patients, or a doctor's prescription/lab request with a price quote from the pharmacy or clinic.",
+          "Itemized Statement of Account (SOA) for hospital confinement, or an official lab/pharmacy quotation for outpatient needs.",
       },
       {
-        id: "valid-id-dswd",
-        title: "Valid Government ID of Claimant / Representative",
+        id: "dswd-ids",
+        title: "Valid ID of Patient & Representative",
         plainMeaning:
-          "Any official ID (National ID, Senior Citizen ID, Voter's ID, Postal ID, or Driver's License) of the person claiming the aid.",
+          "Government-issued ID copies of both the patient and the caregiver claiming assistance.",
       },
       {
-        id: "barangay-indigency-dswd",
-        title: "Barangay Certificate of Indigency or Residency",
+        id: "dswd-indigency",
+        title: "Barangay Certificate of Indigency",
         plainMeaning:
-          "A certificate from your Barangay Hall confirming where you live and that your household needs help with medical costs.",
-      },
-      {
-        id: "social-case-study",
-        title: "Social Case Study Report (if requested for large bills)",
-        plainMeaning:
-          "A short background report prepared by your City or Municipal Social Welfare Office (CSWDO/MSWDO), usually needed only for higher hospital bill amounts.",
+          "Proof from your Barangay Hall confirming residence and financial need for medical assistance.",
       },
     ],
     steps: [
       {
         stepNumber: 1,
-        title: "Prepare recent medical and barangay papers",
+        title: "Prepare your medical and barangay folder",
         description:
-          "Make sure your Medical Abstract is dated within 3–6 months with the doctor's license number, and attach your Barangay Indigency Certificate and ID copies.",
+          "Gather your Medical Certificate/Clinical Abstract, Hospital Bill or Lab/Medicine Quotation, Valid IDs, and Barangay Certificate of Indigency.",
       },
       {
         stepNumber: 2,
-        title: "Visit the DSWD Crisis Intervention Unit or Malasakit desk",
+        title: "Confirm provider acceptance if using a private clinic",
         description:
-          "Go early to your nearest DSWD Field Office, Satellite/SWAD Office, or hospital Malasakit Center to get a queue number and submit your folder for screening.",
+          "Ask your private hospital, lab, or pharmacy if they honor DSWD Guarantee Letters before queuing.",
       },
       {
         stepNumber: 3,
-        title: "Speak with the DSWD social worker",
+        title: "Walk in to the DSWD CIU or Malasakit Center",
         description:
-          "Answer brief questions about your patient's condition and household situation so the social worker can assess the assistance amount.",
+          "Line up early at your nearest DSWD Crisis Intervention Unit (CIU) or Malasakit Center DSWD desk to get a queue number.",
       },
       {
         stepNumber: 4,
-        title: "Claim your Guarantee Letter or cash assistance",
+        title: "Complete the social worker interview",
         description:
-          "Receive your Guarantee Letter to hand over to the hospital cashier, pharmacy, or laboratory—or collect approved cash aid at the DSWD disbursing counter.",
+          "A licensed DSWD social worker will review your documents and assess the approved Guarantee Letter or cash aid amount.",
+      },
+      {
+        stepNumber: 5,
+        title: "Present your Guarantee Letter or claim aid",
+        description:
+          "Submit your Guarantee Letter to the hospital billing/cashier desk or pharmacy, or claim approved cash aid at the DSWD cashier.",
       },
     ],
   },
   {
     slug: "philhealth-konsulta",
+    group: "national",
     plainTitle: "Free Outpatient Checkups, Labs & Basic Medicines",
-    officialName: "PhilHealth Konsulta",
+    agencyName: "PhilHealth Konsulta",
     officialFullName:
       "PhilHealth Konsultasyong Sulit at Tama (Primary Care Benefit Package)",
     oneLineSummary:
-      "Covers outpatient doctor consultations, 13 common lab tests, and basic medicines before hospitalization.",
+      "Covers free outpatient consultations, targeted laboratory tests, and basic medicines at accredited clinics.",
     overviewSummary:
-      "PhilHealth Konsulta gives all PhilHealth members and their dependents free primary checkups, targeted laboratory tests, and essential outpatient medicines at an accredited clinic. Using Konsulta early helps you catch illnesses before they turn into expensive hospital stays.",
-    qualificationSummary:
-      "Every registered Filipino PhilHealth member—employed, self-paying, indigent, senior citizen, or dependent—is eligible once you choose and register with an accredited Konsulta provider.",
-    channel: "Online Portal",
-    channelDetails:
-      "Choose your clinic online through the PhilHealth Member Portal (or at a PhilHealth Local Health Insurance Office), then visit your chosen clinic.",
-    categories: ["lab-tests", "medicines-dialysis"],
+      "PhilHealth Konsulta gives registered Filipinos free outpatient doctor checkups, common laboratory tests, and basic medicines before illness leads to hospital confinement. Simply register with an accredited Konsulta clinic or Rural Health Unit (RHU) and visit in person.",
+    hospitalEligibilityNote:
+      "Available at accredited Rural Health Units (RHUs), city health centers, and accredited public or private Konsulta clinics nationwide—no Guarantee Letter required.",
+    channel: "Walk-In",
+    channelSummary:
+      "Walk-In at an Accredited Konsulta Clinic or Rural Health Unit (RHU) after registering your chosen provider.",
+    filterChannels: ["walk-in-courier"],
     searchKeywords: [
       "philhealth",
       "konsulta",
-      "checkup",
       "outpatient",
+      "checkup",
       "lab test",
-      "blood test",
-      "urinalysis",
-      "x-ray",
-      "ecg",
       "medicines",
-      "maintenance medicine",
-      "rural health unit",
       "rhu",
+      "rural health unit",
       "clinic",
-      "private clinic",
+      "walk-in",
     ],
-    publicHospitalGuidance:
-      "Many Rural Health Units (RHUs), city health centers, and government hospital outpatient departments are accredited Konsulta providers. Once registered to that facility, present your PhilHealth ID and Authorization Transaction Code (ATC) at the outpatient window.",
-    privateHospitalGuidance:
-      "Accredited private clinics and private hospital outpatient clinics also participate in PhilHealth Konsulta (Guarantee Letters are not needed here—PhilHealth pays the clinic directly for covered checkups, lab tests, and basic medicines).",
-    officialPortal: {
-      label: "PhilHealth Official Website & Member Portal (philhealth.gov.ph)",
-      url: "https://www.philhealth.gov.ph",
-      note: "Log in under Online Services > Member Portal, open the Konsulta module, and pick your preferred accredited clinic.",
-    },
+    contacts: [
+      {
+        id: "philhealth-desk",
+        label: "Where to Go",
+        value: "Accredited PhilHealth Konsulta Clinic or Rural Health Unit (RHU)",
+        helperText:
+          "Register your chosen clinic via the PhilHealth Member Portal or at your local RHU desk.",
+        copyLabel: "Copy Facility Type",
+      },
+    ],
+    officialLinks: [
+      {
+        label: "PhilHealth Official Website (philhealth.gov.ph)",
+        url: "https://www.philhealth.gov.ph",
+        note: "Log in to Online Services > Member Portal to choose your accredited Konsulta provider.",
+      },
+    ],
     requirements: [
       {
-        id: "philhealth-pin",
+        id: "konsulta-pin",
         title: "PhilHealth Identification Number (PIN)",
         plainMeaning:
-          "Your 12-digit PhilHealth member number (found on your PhilHealth ID, Member Data Record, or Member Portal).",
+          "Your 12-digit PhilHealth member number (found on your PhilHealth ID or Member Data Record).",
       },
       {
-        id: "konsulta-registration",
-        title: "Chosen Accredited Konsulta Provider Registration",
+        id: "konsulta-provider",
+        title: "Registered Accredited Konsulta Clinic or RHU",
         plainMeaning:
-          "You must select one clinic or Rural Health Unit in the PhilHealth Member Portal before your first visit so they can look up your record.",
+          "Your selected primary care clinic saved under the Konsulta module in the PhilHealth Member Portal (or registered at the RHU).",
       },
       {
-        id: "atc-code",
+        id: "konsulta-atc",
         title: "Authorization Transaction Code (ATC)",
         plainMeaning:
-          "A one-time visit code generated from the PhilHealth Member Portal or with help from the clinic desk before your checkup.",
+          "A visit code generated from the PhilHealth Member Portal or with the clinic staff's help on the day of your checkup.",
       },
       {
-        id: "valid-id-philhealth",
+        id: "konsulta-id",
         title: "Valid Government ID or PhilHealth ID",
         plainMeaning:
-          "Proof of identity shown at the clinic reception desk during your consultation, laboratory test, or medicine pickup.",
+          "Any official ID so the clinic reception desk can verify your identity before your checkup or lab exam.",
       },
     ],
     steps: [
       {
         stepNumber: 1,
-        title: "Log in to the PhilHealth Member Portal",
+        title: "Check your PhilHealth PIN and membership",
         description:
-          "Visit philhealth.gov.ph, open Online Services > Member Portal, and sign in with your PhilHealth Identification Number (or register at your nearest PhilHealth office).",
+          "Ensure you have your 12-digit PhilHealth Identification Number ready before visiting or logging into the portal.",
       },
       {
         stepNumber: 2,
-        title: "Select your preferred Konsulta clinic",
+        title: "Register with a nearby Konsulta clinic or RHU",
         description:
-          "Open the Konsulta module, filter by your province and city/municipality, and pick a nearby accredited Rural Health Unit, government clinic, or private clinic.",
+          "Open philhealth.gov.ph (Online Services > Member Portal) to select your preferred accredited Konsulta Clinic or Rural Health Unit (RHU).",
       },
       {
         stepNumber: 3,
-        title: "Generate your Authorization Transaction Code (ATC)",
+        title: "Generate your visit code (ATC)",
         description:
-          "Create your visit code inside the Member Portal (or ask your chosen Konsulta clinic staff to assist you on-site before consultation).",
+          "Get an Authorization Transaction Code (ATC) through the Member Portal, or ask the Konsulta clinic desk to assist you upon arrival.",
       },
       {
         stepNumber: 4,
-        title: "Visit your clinic for free checkups, labs, and medicines",
+        title: "Walk in for your doctor consultation",
         description:
-          "Show your valid ID and ATC at the clinic reception desk to receive your doctor checkup, doctor-ordered lab tests, and covered basic outpatient medicines.",
+          "Present your ID and ATC at the clinic reception desk for your free initial health screening and doctor checkup.",
+      },
+      {
+        stepNumber: 5,
+        title: "Complete covered labs and claim basic medicines",
+        description:
+          "Present your doctor's orders at the clinic's accredited lab or pharmacy desk so covered tests and medicines are provided free of charge.",
       },
     ],
   },
   {
-    slug: "guarantee-letters",
-    plainTitle: "Guarantee Letters for Heavy Hospital & Procedure Bills",
-    officialName: "Government Guarantee Letters",
-    officialFullName:
-      "Office of the President / Senate / Congressional Medical Assistance",
+    slug: "sen-joel-villanueva",
+    group: "guarantee-letter",
+    plainTitle: "Hospital Bill Guarantee Letter via Viber",
+    agencyName: "Office of Sen. Joel Villanueva",
+    officialFullName: "Senate Medical Assistance — Office of Sen. Joel Villanueva",
     oneLineSummary:
-      "Formal payment letters from national or district offices for large hospital bills, implants, or procedures.",
+      "Issues medical Guarantee Letters by sending patient details and document photos via Viber.",
     overviewSummary:
-      "Guarantee Letters (GLs) from the Senate Public Assistance Office, Congressional District Offices, or the Office of the President commit government funds toward high medical bills. They can be combined with DOH, PCSO, or DSWD assistance when one agency alone cannot cover the full hospital balance.",
-    qualificationSummary:
-      "Available to Filipino patients facing major confinement bills, surgeries, dialysis, chemotherapy, or diagnostic scans who provide a written request and complete billing documents.",
-    channel: "Email / Courier",
-    channelDetails:
-      "Submit requirements via the Senate Assist online portal, email/courier to national public assistance offices, or drop off at your Congressional District Office.",
-    categories: ["hospital-bills", "lab-tests", "medicines-dialysis"],
+      "The Office of Sen. Joel Villanueva accepts Guarantee Letter (GL) requests directly through Viber so families do not have to travel to Pasay City just to inquire. Send the required patient details in one message along with clear photos of your hospital and ID documents.",
+    hospitalEligibilityNote:
+      "Confirm with your hospital Billing or Social Service desk first that they accept Senate Guarantee Letters and ask for the exact payee name.",
+    channel: "Viber",
+    channelSummary:
+      "Send patient details and clear document photos via Viber to 0917-874-7362.",
+    filterChannels: ["online-email-viber"],
     searchKeywords: [
-      "guarantee letter",
-      "gl",
+      "joel villanueva",
+      "villanueva",
+      "senator",
       "senate",
-      "senate assist",
-      "congress",
-      "congressman",
-      "representative",
-      "office of the president",
-      "pace",
+      "viber",
+      "0917-874-7362",
+      "guarantee letter",
       "hospital bill",
-      "surgery",
-      "implant",
-      "dialysis",
-      "chemo",
-      "private hospital",
-      "public hospital",
-      "email",
-      "courier",
+      "social case study",
+      "3 signatures",
     ],
-    publicHospitalGuidance:
-      "Government specialty and regional hospitals routinely honor Guarantee Letters from the Senate, House of Representatives, and Office of the President. Check with the hospital Billing Office for the exact payee name required on the letter.",
-    privateHospitalGuidance:
-      "Many private hospitals accept Guarantee Letters only if they have an existing memorandum or credit arrangement with the issuing office or DOH MAIFIP. Always ask the private hospital's Billing Desk first whether they accept a Guarantee Letter from your chosen office before submitting.",
-    officialPortal: {
-      label: "Senate of the Philippines Public Assistance Portal (assist.senate.gov.ph)",
-      url: "https://assist.senate.gov.ph",
-      note: "Submit medical assistance requests online and track status through the official Senate Assist Request Tracker.",
+    contacts: [
+      {
+        id: "villanueva-viber",
+        label: "Official Viber Number",
+        value: "0917-874-7362",
+        helperText:
+          "Message on Viber with your complete patient details and attached document photos.",
+        copyLabel: "Copy Viber Number",
+      },
+    ],
+    messageTemplate: {
+      title: "Required Viber Patient Details Template",
+      description:
+        "Copy this exact checklist of patient details, fill in your info, and paste it into your Viber message.",
+      text: `Good day! Requesting medical assistance (Guarantee Letter) from the Office of Sen. Joel Villanueva:
+
+- Full Name of Patient: [Full Name]
+- Birthday: [Month Day, Year]
+- Address: [Complete Address]
+- Cellphone Number: [09XX-XXX-XXXX]
+- Email Address: [Your Email]
+- Diagnosis: [Patient Diagnosis]
+- Hospital Bill Amount: [PHP Amount]
+
+Attached are the Hospital Bill, Medical Certificate, Social Case Study, Patient's Valid ID, and Relative's Valid ID with 3 signatures.`,
     },
+    officialLinks: [],
     requirements: [
       {
-        id: "request-letter-gl",
-        title: "Signed Personal Request Letter",
+        id: "jv-bill",
+        title: "Hospital Bill (Statement of Account)",
         plainMeaning:
-          "A brief one-page letter addressed to the Senator, District Representative, or Public Assistance Office stating the patient's name, illness, hospital, and the help requested.",
+          "Official hospital billing statement showing the patient's unpaid hospital balance.",
       },
       {
-        id: "clinical-abstract-gl",
-        title: "Recent Medical Certificate or Clinical Abstract",
+        id: "jv-med-cert",
+        title: "Medical Certificate",
         plainMeaning:
-          "Issued within the last 3 months and signed by the attending doctor with their PRC license number.",
+          "Signed medical summary from your doctor stating the diagnosis and license number.",
       },
       {
-        id: "itemized-soa-gl",
-        title: "Itemized Statement of Account (SOA) or Procedure Quotation",
+        id: "jv-case-study",
+        title: "Social Case Study",
         plainMeaning:
-          "The official hospital bill breakdown showing PhilHealth deductions and exact hospital payee name, or a signed lab/medicine quotation.",
+          "A short financial and family background report prepared by a hospital social worker or your City/Municipal Social Welfare Office (CSWDO/MSWDO).",
       },
       {
-        id: "valid-ids-gl",
-        title: "Valid IDs of Patient and Caregiver",
+        id: "jv-patient-id",
+        title: "Photocopy of Valid ID of Patient",
         plainMeaning:
-          "Clear copies of government-issued IDs for both the patient and the family member filing the request.",
+          "Clear copy or photo of the patient's government-issued ID.",
       },
       {
-        id: "indigency-scsr-gl",
-        title: "Barangay Certificate of Indigency or Social Case Study",
+        id: "jv-relative-id-3sig",
+        title: "Photocopy of Valid ID of Relative with 3 Signatures",
         plainMeaning:
-          "Proof from your Barangay Hall or local social welfare office (CSWDO/MSWDO) showing your household needs financial support.",
+          "A photocopy of the caregiver/relative's valid ID with three (3) handwritten signatures signed right beside or below the ID copy.",
       },
     ],
     steps: [
       {
         stepNumber: 1,
-        title: "Confirm Guarantee Letter acceptance and exact payee name",
+        title: "Confirm Guarantee Letter acceptance at your hospital",
         description:
-          "Ask the hospital Billing Desk if they accept Guarantee Letters from the Senate, your District Representative, or the Office of the President, and write down the exact hospital payee name.",
+          "Ask the hospital Billing Desk if they honor Senate Guarantee Letters so you know your request can be credited before billing.",
       },
       {
         stepNumber: 2,
-        title: "Prepare your request letter and medical packet",
+        title: "Prepare your 5 documents including 3 signatures",
         description:
-          "Write a short signed request letter explaining your medical need and attach your recent Clinical Abstract, itemized SOA or quote, valid IDs, and Barangay Indigency Certificate.",
+          "Gather your Hospital Bill, Medical Certificate, Social Case Study, Patient's ID photocopy, and Relative's ID photocopy signed 3 times.",
       },
       {
         stepNumber: 3,
-        title: "Submit via Senate Assist, email/courier, or District Office",
+        title: "Copy the patient details template",
         description:
-          "Upload your files on assist.senate.gov.ph, send your packet via the office's official email/courier channel, or submit directly at your Congressional District Office.",
+          "Tap Copy Message Template above and fill in the patient's full name, birthday, address, cellphone number, email, diagnosis, and hospital bill amount.",
       },
       {
         stepNumber: 4,
-        title: "Bring the issued Guarantee Letter to hospital billing",
+        title: "Send message and clear photos on Viber (0917-874-7362)",
         description:
-          "Once approved, forward or hand-carry the official Guarantee Letter to the hospital billing or cashier desk so it is credited against your balance.",
+          "Paste the filled-in patient details into Viber and attach clear, well-lit photos of all 5 required documents.",
+      },
+      {
+        stepNumber: 5,
+        title: "Present the Guarantee Letter at hospital billing",
+        description:
+          "Wait for confirmation and instructions from the office, then submit the issued Guarantee Letter to your hospital billing or cashier desk.",
+      },
+    ],
+  },
+  {
+    slug: "sen-bong-go",
+    group: "guarantee-letter",
+    plainTitle: "Hospital & Medical Guarantee Letter (Email or Courier)",
+    agencyName: "Office of Sen. Bong Go",
+    officialFullName: "Constituency Services Unit — Office of Sen. Bong Go",
+    oneLineSummary:
+      "Issues medical Guarantee Letters via email, LBC/JRS/J&T courier, or the Senate PAC Dropbox.",
+    overviewSummary:
+      "The Office of Sen. Bong Go processes medical Guarantee Letters for hospital bills, diagnostics, and treatments through email or physical dropbox/courier submission. Verify that your hospital is in the DOH directory and submit all five required documents clearly.",
+    hospitalEligibilityNote:
+      "Confirm your hospital listing via the official DOH Hospitals Directory (doh.gov.ph/doh-hospitals-directory) and check with hospital billing that they accept Senate Guarantee Letters.",
+    channel: "Email",
+    channelSummary:
+      "Email malasakit@senatorbonggo.ph (concerns: senbgconcerns@gmail.com) or send via LBC / JRS / J&T or Senate PAC Dropbox in Pasay City.",
+    filterChannels: ["online-email-viber", "walk-in-courier"],
+    searchKeywords: [
+      "bong go",
+      "malasakit",
+      "senator",
+      "senate",
+      "email",
+      "malasakit@senatorbonggo.ph",
+      "senbgconcerns@gmail.com",
+      "lbc",
+      "jrs",
+      "j&t",
+      "courier",
+      "dropbox",
+      "pasay",
+      "guarantee letter",
+      "hospital bill",
+    ],
+    contacts: [
+      {
+        id: "bong-go-email",
+        label: "Primary Medical Assistance Email",
+        value: "malasakit@senatorbonggo.ph",
+        helperText: "Send your scanned medical assistance requirements here.",
+        copyLabel: "Copy Email",
+      },
+      {
+        id: "bong-go-concerns",
+        label: "Concerns & Follow-Up Email",
+        value: "senbgconcerns@gmail.com",
+        helperText: "For follow-ups or general assistance concerns.",
+        copyLabel: "Copy Concerns Email",
+      },
+      {
+        id: "bong-go-courier",
+        label: "Courier (LBC / JRS / J&T) or Senate PAC Dropbox Address",
+        value:
+          "Constituency Services Unit – Office of Senator Bong Go, 5th Floor, GSIS Financial Center, Diokno Blvd., Pasay City",
+        helperText: "Office Telephone: (632) 8552-6601 Loc 5581",
+        copyLabel: "Copy Courier Address",
+      },
+      {
+        id: "bong-go-phone",
+        label: "Office Trunkline",
+        value: "(632) 8552-6601 Loc 5581",
+        copyLabel: "Copy Phone Number",
+      },
+    ],
+    messageTemplate: buildEmailGlTemplate("Senator Bong Go"),
+    officialLinks: [
+      {
+        label: "Check Hospital Listing (DOH Hospitals Directory)",
+        url: "https://doh.gov.ph/doh-hospitals-directory",
+        note: "Verify your hospital is listed before submitting your Guarantee Letter request.",
+      },
+    ],
+    requirements: [
+      {
+        id: "bg-request-letter",
+        title: "Request Letter Addressed to Senator Bong Go",
+        plainMeaning:
+          "A signed letter requesting medical assistance, with the patient or caregiver's original handwritten signature, home address, and active mobile number.",
+      },
+      {
+        id: "bg-med-abstract",
+        title: "Medical Abstract",
+        plainMeaning:
+          "Signed summary from your attending doctor explaining the patient's diagnosis and treatment.",
+      },
+      {
+        id: "bg-hospital-bill",
+        title: "Hospital Bill (Statement of Account)",
+        plainMeaning:
+          "Updated hospital bill showing the remaining balance to be covered.",
+      },
+      {
+        id: "bg-indigency",
+        title: "Certificate of Indigency",
+        plainMeaning:
+          "Free certificate from your Barangay Hall confirming financial need for medical assistance.",
+      },
+      {
+        id: "bg-ids",
+        title: "Patient's ID and Representative's ID",
+        plainMeaning:
+          "Clear copies of valid government IDs for both the patient and the family representative.",
+      },
+    ],
+    steps: [
+      {
+        stepNumber: 1,
+        title: "Check the DOH hospital listing",
+        description:
+          "Confirm your hospital appears in doh.gov.ph/doh-hospitals-directory and ask hospital billing if they accept Senate Guarantee Letters.",
+      },
+      {
+        stepNumber: 2,
+        title: "Prepare all 5 documents with original signatures",
+        description:
+          "Write and sign the Request Letter (include your address and mobile number) and attach your Medical Abstract, Hospital Bill, Certificate of Indigency, and both IDs.",
+      },
+      {
+        stepNumber: 3,
+        title: "Choose Email or Courier / Dropbox",
+        description:
+          "Email clear scans to malasakit@senatorbonggo.ph, OR send a clear paper copy via LBC / JRS / J&T or the Senate PAC Dropbox in Pasay City.",
+      },
+      {
+        stepNumber: 4,
+        title: "Track or follow up if needed",
+        description:
+          "Keep your mobile line open for updates, or follow up via senbgconcerns@gmail.com or (632) 8552-6601 Loc 5581.",
+      },
+      {
+        stepNumber: 5,
+        title: "Present your Guarantee Letter at hospital billing",
+        description:
+          "Once issued, bring or forward the Guarantee Letter to the hospital billing or cashier desk so it is credited against your balance.",
+      },
+    ],
+  },
+  {
+    slug: "cong-carlos-bolilia",
+    group: "guarantee-letter",
+    plainTitle: "Local Congressional District Medical Guarantee Letter",
+    agencyName: "Cong. Carlos Bolilia (District Office)",
+    officialFullName:
+      "Congressional District Office — Example: Office of Rep. Carlos Bolilia",
+    oneLineSummary:
+      "Walk-in medical Guarantee Letters through your local Congressional District Office.",
+    overviewSummary:
+      "Your local Congressional District Office can issue medical Guarantee Letters for constituents facing hospital bills. District offices vary by the patient's registered municipality or legislative district—below is the verified example workflow for Cong. Carlos Bolilia's District Office.",
+    hospitalEligibilityNote:
+      "Confirm that your patient is a registered resident/voter of the congressional district and ask the hospital Billing Desk if they accept Congressional Guarantee Letters.",
+    channel: "Walk-In",
+    channelSummary:
+      "Walk-In at the Congressional District Office (e.g., Near Jollibee Bayan, Rosario, Batangas; varies by patient's district).",
+    filterChannels: ["walk-in-courier"],
+    searchKeywords: [
+      "congress",
+      "congressional",
+      "congressman",
+      "representative",
+      "carlos bolilia",
+      "bolilia",
+      "rosario",
+      "batangas",
+      "district office",
+      "walk-in",
+      "final billing",
+      "social case study",
+      "3 signatures",
+      "guarantee letter",
+    ],
+    contacts: [
+      {
+        id: "bolilia-office",
+        label: "District Office Location (Example)",
+        value: "Near Jollibee Bayan, Rosario, Batangas",
+        helperText:
+          "Note: Congressional District Offices vary depending on the patient's registered municipality or legislative district.",
+        copyLabel: "Copy Office Location",
+      },
+    ],
+    officialLinks: [],
+    requirements: [
+      {
+        id: "cb-final-bill",
+        title: "Hospital Bill (Preferably Final Billing)",
+        plainMeaning:
+          "Your official Statement of Account (SOA)—preferably the final billing statement after PhilHealth and senior/PWD discounts.",
+      },
+      {
+        id: "cb-med-cert",
+        title: "Medical Certificate",
+        plainMeaning:
+          "Doctor-signed Medical Certificate or Clinical Abstract showing diagnosis and PRC license number.",
+      },
+      {
+        id: "cb-case-study",
+        title: "Social Case Study",
+        plainMeaning:
+          "A financial and household assessment prepared by your Municipal/City Social Welfare Office (MSWDO/CSWDO) or hospital social worker.",
+      },
+      {
+        id: "cb-patient-id",
+        title: "Photocopy of Valid ID of Patient",
+        plainMeaning:
+          "Clear photocopy of the patient's government-issued ID showing district residency.",
+      },
+      {
+        id: "cb-relative-id-3sig",
+        title: "Photocopy of Valid ID of Relative with 3 Signatures",
+        plainMeaning:
+          "Photocopy of the representative's valid ID signed three (3) times beside or below the ID image.",
+      },
+    ],
+    steps: [
+      {
+        stepNumber: 1,
+        title: "Confirm your registered congressional district",
+        description:
+          "Check which Congressional District covers your patient's registered municipality/city (for example, Rosario, Batangas for Cong. Carlos Bolilia).",
+      },
+      {
+        stepNumber: 2,
+        title: "Request Final Billing and Social Case Study",
+        description:
+          "Ask hospital billing for your Hospital Bill (preferably Final Billing) and secure your Medical Certificate and Social Case Study.",
+      },
+      {
+        stepNumber: 3,
+        title: "Prepare ID photocopies with 3 signatures",
+        description:
+          "Photocopy the patient's Valid ID and the relative's Valid ID, and have the relative sign 3 times on their ID photocopy.",
+      },
+      {
+        stepNumber: 4,
+        title: "Submit in person at the District Office",
+        description:
+          "Walk in at the Congressional District Office (e.g., near Jollibee Bayan, Rosario, Batangas) to submit your documents for assessment.",
+      },
+      {
+        stepNumber: 5,
+        title: "Present your Guarantee Letter at hospital billing",
+        description:
+          "Once released, bring the Guarantee Letter or endorsement to the hospital billing or cashier desk before discharge.",
+      },
+    ],
+  },
+  {
+    slug: "sen-chiz-escudero",
+    group: "guarantee-letter",
+    plainTitle: "Hospital & Procedure Guarantee Letter via Email",
+    agencyName: "Office of Sen. Chiz Escudero",
+    officialFullName: "Senate Medical Assistance — Office of Sen. Chiz Escudero",
+    oneLineSummary:
+      "Accepts standard Guarantee Letter medical assistance requests directly via email.",
+    overviewSummary:
+      "The Office of Sen. Chiz Escudero accepts Guarantee Letter (GL) applications for hospital bills, laboratory tests, and procedures via email. Prepare all five standard Guarantee Letter requirements and send clear copies to the official assistance email.",
+    hospitalEligibilityNote:
+      "Ask your hospital Billing or Social Service desk first if they accept Senate Guarantee Letters and verify the exact hospital payee name.",
+    channel: "Email",
+    channelSummary: "Send your complete requirements via email to sen.escudero@gmail.com.",
+    filterChannels: ["online-email-viber"],
+    searchKeywords: [
+      "chiz escudero",
+      "escudero",
+      "senator",
+      "senate",
+      "email",
+      "sen.escudero@gmail.com",
+      "guarantee letter",
+      "hospital bill",
+      "lab test",
+    ],
+    contacts: [
+      {
+        id: "escudero-email",
+        label: "Official Assistance Email",
+        value: "sen.escudero@gmail.com",
+        helperText: "Attach clear scans or photos of all 5 standard GL requirements.",
+        copyLabel: "Copy Email",
+      },
+    ],
+    messageTemplate: buildEmailGlTemplate("Senator Chiz Escudero"),
+    officialLinks: [],
+    requirements: STANDARD_GL_REQUIREMENTS,
+    steps: buildEmailGlSteps(
+      "Office of Sen. Chiz Escudero",
+      "sen.escudero@gmail.com"
+    ),
+  },
+  {
+    slug: "sen-raffy-tulfo",
+    group: "guarantee-letter",
+    plainTitle: "Hospital & Medical Guarantee Letter via Email",
+    agencyName: "Office of Sen. Raffy Tulfo",
+    officialFullName: "Senate Medical Assistance — Office of Sen. Raffy Tulfo",
+    oneLineSummary:
+      "Processes standard medical Guarantee Letter requests sent via email.",
+    overviewSummary:
+      "The Office of Sen. Raffy Tulfo receives medical assistance requests for hospital confinement bills, diagnostic quotes, and procedures through a dedicated assistance email. Prepare all five standard requirements before sending your email to avoid delays.",
+    hospitalEligibilityNote:
+      "Confirm with your hospital Billing Desk that they accept Senate Guarantee Letters before submitting your email.",
+    channel: "Email",
+    channelSummary:
+      "Send your complete requirements via email to medical.assistance@teamtulfo.com.",
+    filterChannels: ["online-email-viber"],
+    searchKeywords: [
+      "raffy tulfo",
+      "tulfo",
+      "teamtulfo",
+      "senator",
+      "senate",
+      "email",
+      "medical.assistance@teamtulfo.com",
+      "guarantee letter",
+      "hospital bill",
+    ],
+    contacts: [
+      {
+        id: "tulfo-email",
+        label: "Official Medical Assistance Email",
+        value: "medical.assistance@teamtulfo.com",
+        helperText: "Attach clear scans or photos of all 5 standard GL requirements.",
+        copyLabel: "Copy Email",
+      },
+    ],
+    messageTemplate: buildEmailGlTemplate("Senator Raffy Tulfo"),
+    officialLinks: [],
+    requirements: STANDARD_GL_REQUIREMENTS,
+    steps: buildEmailGlSteps(
+      "Office of Sen. Raffy Tulfo",
+      "medical.assistance@teamtulfo.com"
+    ),
+  },
+  {
+    slug: "sen-tito-sotto",
+    group: "guarantee-letter",
+    plainTitle: "Medical Assistance Guarantee Letter via Email",
+    agencyName: "Office of Sen. Tito Sotto",
+    officialFullName: "Senate Medical Assistance — Office of Sen. Tito Sotto",
+    oneLineSummary:
+      "Handles standard medical Guarantee Letter requests through its assistance email.",
+    overviewSummary:
+      "The Office of Sen. Tito Sotto accepts Guarantee Letter (GL) requests for hospital bills, diagnostic tests, and medical procedures by email. Send clear scans or photos of all five standard documents with active contact details.",
+    hospitalEligibilityNote:
+      "Confirm with your hospital Billing or Social Service desk that they accept Senate Guarantee Letters.",
+    channel: "Email",
+    channelSummary:
+      "Send your complete requirements via email to spao.sottomaip@gmail.com.",
+    filterChannels: ["online-email-viber"],
+    searchKeywords: [
+      "tito sotto",
+      "sotto",
+      "spao",
+      "senator",
+      "senate",
+      "email",
+      "spao.sottomaip@gmail.com",
+      "guarantee letter",
+      "hospital bill",
+    ],
+    contacts: [
+      {
+        id: "sotto-email",
+        label: "Official Assistance Email",
+        value: "spao.sottomaip@gmail.com",
+        helperText: "Attach clear scans or photos of all 5 standard GL requirements.",
+        copyLabel: "Copy Email",
+      },
+    ],
+    messageTemplate: buildEmailGlTemplate("Senator Tito Sotto"),
+    officialLinks: [],
+    requirements: STANDARD_GL_REQUIREMENTS,
+    steps: buildEmailGlSteps(
+      "Office of Sen. Tito Sotto",
+      "spao.sottomaip@gmail.com"
+    ),
+  },
+  {
+    slug: "sen-win-gatchalian",
+    group: "guarantee-letter",
+    plainTitle: "Medical & Hospital Guarantee Letter via Email",
+    agencyName: "Office of Sen. Win Gatchalian",
+    officialFullName: "Senate Medical Assistance — Office of Sen. Win Gatchalian",
+    oneLineSummary:
+      "Processes standard medical Guarantee Letter requests sent via email.",
+    overviewSummary:
+      "The Office of Sen. Win Gatchalian accepts medical assistance Guarantee Letter requests for hospital bills, laboratory tests, and treatment quotations via email. Check off all five standard documents before emailing your request.",
+    hospitalEligibilityNote:
+      "Ask your hospital Billing Desk first if they honor Senate Guarantee Letters and confirm the exact payee name.",
+    channel: "Email",
+    channelSummary:
+      "Send your complete requirements via email to winassistancediv@gmail.com.",
+    filterChannels: ["online-email-viber"],
+    searchKeywords: [
+      "win gatchalian",
+      "gatchalian",
+      "senator",
+      "senate",
+      "email",
+      "winassistancediv@gmail.com",
+      "guarantee letter",
+      "hospital bill",
+    ],
+    contacts: [
+      {
+        id: "gatchalian-email",
+        label: "Official Assistance Email",
+        value: "winassistancediv@gmail.com",
+        helperText: "Attach clear scans or photos of all 5 standard GL requirements.",
+        copyLabel: "Copy Email",
+      },
+    ],
+    messageTemplate: buildEmailGlTemplate("Senator Win Gatchalian"),
+    officialLinks: [],
+    requirements: STANDARD_GL_REQUIREMENTS,
+    steps: buildEmailGlSteps(
+      "Office of Sen. Win Gatchalian",
+      "winassistancediv@gmail.com"
+    ),
+  },
+  {
+    slug: "office-of-the-president",
+    group: "guarantee-letter",
+    plainTitle: "Executive Medical Guarantee Letter via Mail / Courier",
+    agencyName: "Office of the President (PACE)",
+    officialFullName:
+      "Office of the President / Presidential Action Center (PACE)",
+    oneLineSummary:
+      "Receives medical Guarantee Letter packets via mail or courier (LBC) to Malacañang Complex.",
+    overviewSummary:
+      "The Presidential Action Center (PACE) under the Office of the President receives medical assistance requests sent via mail or courier such as LBC. Place clear copies of all five standard documents inside a sealed envelope addressed to the Presidential Help Desk.",
+    hospitalEligibilityNote:
+      "Accepted at government hospitals and participating private partner hospitals. Ask your hospital Billing Desk if they honor Guarantee Letters from the Office of the President / PACE.",
+    channel: "Courier / LBC",
+    channelSummary:
+      "Send via Mail / Courier (LBC) to Presidential Help Desk / Presidential Action Center, Malacañang Complex, Manila.",
+    filterChannels: ["walk-in-courier"],
+    searchKeywords: [
+      "office of the president",
+      "president",
+      "pace",
+      "presidential action center",
+      "malacanang",
+      "malacañang",
+      "manila",
+      "lbc",
+      "courier",
+      "mail",
+      "guarantee letter",
+      "hospital bill",
+    ],
+    contacts: [
+      {
+        id: "pace-address",
+        label: "Mail / Courier (LBC) Delivery Address",
+        value:
+          "Presidential Help Desk / Presidential Action Center (PACE), Malacañang Complex, Manila",
+        helperText:
+          "Write your active mobile number clearly inside your Request Letter so PACE can contact you.",
+        copyLabel: "Copy Courier Address",
+      },
+    ],
+    officialLinks: [],
+    requirements: STANDARD_GL_REQUIREMENTS,
+    steps: [
+      {
+        stepNumber: 1,
+        title: "Confirm hospital acceptance of PACE Guarantee Letters",
+        description:
+          "Check with your hospital Billing Desk that they accept Guarantee Letters from the Office of the President / PACE and note the exact payee name.",
+      },
+      {
+        stepNumber: 2,
+        title: "Assemble all 5 standard documents",
+        description:
+          "Prepare your signed Request Letter (with active mobile number), Medical Abstract/Certificate, Hospital Bill or Quotation, Barangay Certificate of Indigency, and Valid IDs.",
+      },
+      {
+        stepNumber: 3,
+        title: "Address your envelope clearly",
+        description:
+          "Label the pouch or envelope to Presidential Help Desk / Presidential Action Center, Malacañang Complex, Manila, and include your return address and mobile number.",
+      },
+      {
+        stepNumber: 4,
+        title: "Send via LBC or reliable courier and keep the receipt",
+        description:
+          "Ship your packet via LBC or mail and keep your courier tracking number to verify delivery to Malacañang Complex.",
+      },
+      {
+        stepNumber: 5,
+        title: "Present your Guarantee Letter at hospital billing",
+        description:
+          "Once approved and released, submit the Guarantee Letter to your hospital billing or cashier desk so it is applied to your bill.",
       },
     ],
   },

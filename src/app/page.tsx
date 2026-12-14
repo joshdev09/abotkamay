@@ -16,9 +16,9 @@ export default function HomePage() {
           Find Tax-Funded Medical Assistance Without the Guesswork
         </h1>
         <p className="max-w-2xl text-base leading-relaxed text-[#334155] sm:text-lg">
-          Discover Philippine government programs that help pay for hospital
-          bills, lab tests, dialysis, and medicines—with clear document
-          checklists so you can avoid costly{" "}
+          Browse national healthcare programs and Senate, Congressional, and
+          Executive Guarantee Letter offices—complete with verified emails,
+          Viber numbers, and document checklists to prevent{" "}
           <span className="italic">pabalik-balik</span> trips.
         </p>
       </section>
