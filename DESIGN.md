@@ -42,29 +42,29 @@ Use the Tailwind names in components, not raw hex values.
 | `primary` | `--accent` | `#1D56A8` | Links, main buttons, focus rings, checkboxes |
 | `primary-deep` | `--accent-hover` | `#154283` | Hover state of primary |
 | `primary-tint` | `--accent-tint` | `#EDF5FD` | Gentle hover, checked rows, Online Portal badge |
-| `background` | `--background` | `#F3F8FE` | Single-program page background and inset panels |
+| `background` | `--background` | `#F3F8FE` | Page background behind the sections |
 | `white` | | `#FFFFFF` | Zone 4 background, search field, cards, and panels |
 
 ### Color Usage Rules
 * **Group colors:** National Healthcare Programs use sky. Guarantee Letters use sun. Keep this pairing everywhere.
 * **Contrast:** `ink`, `ink-soft`, `primary`, and `primary-deep` all pass 4.5:1 on white, `paper`, `sky`, `sun`, and `primary-tint`. The lowest pair is `primary` on `sky` at 5.71:1. Never use sky or sun as a text color on a light background.
 * **Hairlines:** `ink` at 10–15% opacity. The search field uses a 1px border of `ink` at 50%.
-* **Checked checklist rows:** `primary-tint` background with a `primary` border and checkbox.
+* **Checked checklist rows:** `primary-tint` background with a `primary` checkbox. The text keeps its color and is never struck through.
 * **Channel badges:** each channel has its own tint in `ChannelBadge.tsx` (Email indigo, Viber purple, Courier plain white). Indigo and purple are the only colors allowed outside the table. Walk-In and Online Portal badges are text only; the others keep their icon.
 
 ---
 
 ## 4. Typography (next/font/google)
 
-1. **Display: Hedvig Letters Serif (`font-display`).** Wordmark, page headlines, the Zone 4 heading, the Zone 5 subhead, and the group page numbers. Regular weight only.
+1. **Display: Hedvig Letters Serif (`font-display`).** Wordmark, page headlines, the Zone 4 heading, the Zone 5 subhead, the group page numbers, and the program page's section headings, step numbers, and checklist count. Regular weight only.
    * *Landing headline (<h1>):* centered, line-height 1.06, letter-spacing -0.02em, 36px–56px on mobile and 52px–84px on larger screens.
-   * *Group page headline (<h1>):* left-aligned, line-height 1.08, 36px–64px.
-   * *Zone 4 heading (<h2>):* 32px on mobile, 44px on larger screens.
+   * *Group, program, and 404 page headline (<h1>):* left-aligned, line-height 1.08, 36px–64px.
+   * *Zone 4 heading and program page section headings (<h2>):* 32px on mobile, 44px on larger screens.
 2. **Interface: Geist (`font-sans`).** Everything else.
    * *Landing subheadline:* centered, `ink-soft`, 18px on mobile and 20px on larger screens, max-width 50ch.
    * *Program titles:* medium or semibold, 20px–24px.
-   * *Body text:* 16px–18px, line-height about 1.6. Never drop body text below 16px on the landing and group pages.
-3. Do not add small uppercase labels above headings on the landing and group pages, and do not highlight single words in a headline.
+   * *Body text:* 16px–18px, line-height about 1.6. Never drop body text below 16px on any page. Only the channel badge is smaller (14px).
+3. Do not add small uppercase labels above headings, and do not highlight single words in a headline.
 
 ---
 
@@ -137,13 +137,20 @@ One page for each group (ProgramGroupDetails.tsx), in both languages: `/assistan
 
 ## 7. Single-Program Page (/programs/[slug])
 
-One distraction-free centered column (`max-w-3xl`), English only, with the simpler standard header. This page still uses sans-serif headings, `ink` hairlines, and light shadows around the blue accent. Keep it consistent within itself until it is restyled.
+The same wordmark header, footer, container, type, and flat full-width sections as the landing page. English only, so the header has no language switch. No nested boxes, no shadows, and no repeated status pills.
 
-1. *Back Navigation:* ← Back to All Assistance Programs.
-2. *Header panel:* group, agency, channel badge, title (<h1>), official name, overview, hospital notes, and submission method.
-3. *Where & How to Inquire:* verified contacts with 48px one-tap copy buttons.
-4. *Requirements Checklist:* tap-to-check rows saved on the device. Checked rows use the blue tint, never green.
-5. *Application Steps (<ol>):* numbered steps with `primary` circle badges.
+The sections follow the order people need them: check the hospital, prepare the documents, find where to send them, then follow the steps. From 768px, the checklist, contacts, and steps put the heading on the left and the content on the right.
+
+1. *Header on `paper`:* "Back to all programs" link, title (<h1>), agency in `primary`, official name, and overview. Beside it from 1024px, between hairlines: **Check first** (hospital notes) and **How to submit** (with the channel badge).
+2. *Requirements checklist (RequirementChecklist.tsx):* the main part of the page, on sky for National Programs or sun for Guarantee Letters. One white `rounded-3xl` panel with hairlines between the rows.
+   * The whole row is the tap target, with a 28px checkbox. Ticks are saved on the device.
+   * "x of y documents ready" is in the display serif, is announced to screen readers, and stays in view beside the list from 768px.
+   * Once every document is ready, a button leads to the contacts. "Clear all ticks" appears once something is ticked and returns keyboard focus to the first row.
+3. *Contacts on white:* titled "Where to apply", "Where to go", or "Where to send it", depending on the channel. Rows between hairlines, each with its own copy button. Email and web addresses are also links. The message template sits below on `primary-tint`.
+4. *Steps on white (<ol>):* "How to apply", with large serif numbers in `primary` and no boxes, then a "See all programs" button.
+5. Requirements, contacts, and steps always come from `src/data/programs.ts`. Never invent or retype them.
+
+The 404 page (`not-found.tsx`) uses the same header, headline, and button on `paper`.
 
 ---
 

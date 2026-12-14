@@ -8,6 +8,28 @@ interface CopyButtonProps {
   copiedLabel?: string;
 }
 
+function copyWithSelection(text: string): boolean {
+  const focused = document.activeElement;
+  const textarea = document.createElement("textarea");
+  textarea.value = text;
+  textarea.setAttribute("readonly", "");
+  textarea.style.position = "fixed";
+  textarea.style.left = "-9999px";
+  document.body.appendChild(textarea);
+  textarea.select();
+
+  try {
+    return document.execCommand("copy");
+  } catch {
+    return false;
+  } finally {
+    textarea.remove();
+    if (focused instanceof HTMLElement) {
+      focused.focus({ preventScroll: true });
+    }
+  }
+}
+
 export function CopyButton({
   textToCopy,
   label,
@@ -29,24 +51,11 @@ export function CopyButton({
 
   const handleCopy = async () => {
     try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(textToCopy);
-        setStatus("copied");
-        return;
-      }
-
-      const textarea = document.createElement("textarea");
-      textarea.value = textToCopy;
-      textarea.setAttribute("readonly", "");
-      textarea.style.position = "fixed";
-      textarea.style.left = "-9999px";
-      document.body.appendChild(textarea);
-      textarea.select();
-      const succeeded = document.execCommand("copy");
-      document.body.removeChild(textarea);
-      setStatus(succeeded ? "copied" : "error");
+      await navigator.clipboard.writeText(textToCopy);
+      setStatus("copied");
     } catch {
-      setStatus("error");
+      // In-app browsers often block the clipboard, so try the older way too.
+      setStatus(copyWithSelection(textToCopy) ? "copied" : "error");
     }
   };
 
@@ -55,7 +64,7 @@ export function CopyButton({
       <button
         type="button"
         onClick={handleCopy}
-        className={`inline-flex min-h-12 min-w-12 items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition-colors sm:text-base ${
+        className={`inline-flex min-h-12 min-w-12 items-center justify-center gap-2 cursor-pointer rounded-full border px-5 py-2.5 text-base font-medium transition-colors duration-200 ${
           status === "copied"
             ? "border-primary bg-primary text-white"
             : "border-primary bg-white text-primary hover:bg-primary-tint"
@@ -93,7 +102,7 @@ export function CopyButton({
           {status === "copied"
             ? copiedLabel
             : status === "error"
-              ? "Select & Copy Text"
+              ? "Copy it by hand"
               : label}
         </span>
       </button>

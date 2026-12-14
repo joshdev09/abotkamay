@@ -40,20 +40,7 @@ function FooterContent({ language }: { language: Language }) {
   );
 }
 
-/** Footer for program pages and the 404 page, which are English only. */
-export function StandardFooter() {
-  return (
-    <footer className="mt-12 border-t border-ink/15 bg-white">
-      <div className="mx-auto w-full max-w-4xl px-4 py-12 sm:px-6">
-        <FooterContent language="en" />
-      </div>
-    </footer>
-  );
-}
-
-function LandingFooter() {
-  const language = useLanguage();
-
+export function PageFooter({ language }: { language: Language }) {
   return (
     <footer className="bg-paper">
       <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-8 sm:py-16 lg:px-12">
@@ -63,6 +50,10 @@ function LandingFooter() {
   );
 }
 
+/** Program pages and the 404 page are English only, so their footer is too. */
 export function SiteFooter() {
-  return isTranslatedPath(usePathname()) ? <LandingFooter /> : <StandardFooter />;
+  const language = useLanguage();
+  return (
+    <PageFooter language={isTranslatedPath(usePathname()) ? language : "en"} />
+  );
 }

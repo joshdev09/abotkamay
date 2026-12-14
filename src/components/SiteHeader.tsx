@@ -85,7 +85,8 @@ function LanguageToggle() {
   );
 }
 
-function LandingHeader() {
+/** Program pages and the 404 page are English only, so they have no language switch. */
+export function PageHeader({ showLanguages }: { showLanguages: boolean }) {
   const { atTop, hidden } = useScrollHeader();
 
   return (
@@ -101,66 +102,12 @@ function LandingHeader() {
         >
           AbotKamay 
         </Link>
-        <LanguageToggle />
-      </div>
-    </header>
-  );
-}
-
-/** Header for program pages and the 404 page, which are English only. */
-export function StandardHeader() {
-  return (
-    <header className="border-b border-ink/15 bg-white">
-      <div className="mx-auto flex w-full max-w-4xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-        <Link
-          href="/"
-          className="inline-flex min-h-12 items-center gap-2.5 rounded-lg px-2 py-1 text-lg font-bold tracking-tight text-ink hover:text-primary sm:text-xl"
-        >
-          <span
-            aria-hidden="true"
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-white"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="h-5 w-5"
-            >
-              <path d="M12 5v14" />
-              <path d="M5 12h14" />
-            </svg>
-          </span>
-          <span>AbotKamay PH</span>
-        </Link>
-
-        <div
-          aria-label="Current language: English"
-          className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-ink/25 bg-background px-3.5 py-1.5 text-sm font-medium text-ink-soft"
-        >
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="h-4 w-4 text-primary"
-          >
-            <circle cx="12" cy="12" r="10" />
-            <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
-            <path d="M2 12h20" />
-          </svg>
-          <span>English</span>
-        </div>
+        {showLanguages && <LanguageToggle />}
       </div>
     </header>
   );
 }
 
 export function SiteHeader() {
-  return isTranslatedPath(usePathname()) ? <LandingHeader /> : <StandardHeader />;
+  return <PageHeader showLanguages={isTranslatedPath(usePathname())} />;
 }

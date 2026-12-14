@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Hedvig_Letters_Serif } from "next/font/google";
 import { Suspense } from "react";
-import { SiteFooter, StandardFooter } from "@/components/SiteFooter";
-import { SiteHeader, StandardHeader } from "@/components/SiteHeader";
+import { PageFooter, SiteFooter } from "@/components/SiteFooter";
+import { PageHeader, SiteHeader } from "@/components/SiteHeader";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -44,13 +44,13 @@ export default function RootLayout({
           Skip to main content
         </a>
 
-        <Suspense fallback={<StandardHeader />}>
+        <Suspense fallback={<PageHeader showLanguages={false} />}>
           <SiteHeader />
         </Suspense>
 
         <div className="flex-1">{children}</div>
 
-        <Suspense fallback={<StandardFooter />}>
+        <Suspense fallback={<PageFooter language="en" />}>
           <SiteFooter />
         </Suspense>
       </body>

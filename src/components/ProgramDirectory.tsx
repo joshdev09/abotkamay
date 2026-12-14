@@ -83,7 +83,7 @@ export function ProgramDirectory({
   );
 
   return (
-    <div>
+    <div id="programs" className="scroll-mt-20 sm:scroll-mt-24">
       <p role="status" aria-live="polite" className="sr-only">
         {copy.showing(filteredPrograms.length, query)}
       </p>

@@ -1,11 +1,15 @@
 "use client";
 
-import { useMemo, useSyncExternalStore } from "react";
+import { useMemo, useRef, useSyncExternalStore } from "react";
 import type { RequirementItem } from "@/data/programs";
 
 interface RequirementChecklistProps {
   programSlug: string;
   requirements: RequirementItem[];
+  /** Heading of the section to visit once every document is ready. */
+  nextStepLabel: string;
+  className: string;
+  headingClassName: string;
 }
 
 const CHECKLIST_EVENT = "abotkamay-checklist-change";
@@ -56,8 +60,12 @@ function parseIds(raw: string): string[] {
 export function RequirementChecklist({
   programSlug,
   requirements,
+  nextStepLabel,
+  className,
+  headingClassName,
 }: RequirementChecklistProps) {
   const storageKey = `abotkamay:checklist:${programSlug}`;
+  const listRef = useRef<HTMLUListElement>(null);
 
   const rawSnapshot = useSyncExternalStore(
     (onStoreChange) => {
@@ -101,103 +109,90 @@ export function RequirementChecklist({
 
   const resetChecklist = () => {
     writeSnapshot(storageKey, []);
+    // The button disappears, so keyboard users continue from the first document.
+    listRef.current?.querySelector("input")?.focus();
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-ink/15 bg-background p-4">
-        <div role="status" aria-live="polite" className="flex items-center gap-2.5">
-          {allReady ? (
-            <span
-              aria-hidden="true"
-              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-white"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="h-4 w-4"
-              >
-                <path d="M20 6 9 17l-5-5" />
-              </svg>
-            </span>
-          ) : (
-            <span
-              aria-hidden="true"
-              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-primary text-xs font-bold text-primary"
-            >
-              {checkedCount}
-            </span>
-          )}
-          <p className="text-base font-semibold text-ink">
-            {allReady
-              ? `All ${totalCount} documents ready for submission`
-              : `${checkedCount} of ${totalCount} documents checked`}
-          </p>
-        </div>
-
-        {checkedCount > 0 && (
-          <button
-            type="button"
-            onClick={resetChecklist}
-            className="inline-flex min-h-12 items-center justify-center rounded-xl border border-ink/25 bg-white px-4 py-2 text-sm font-semibold text-ink hover:bg-primary-tint"
-          >
-            Reset checklist
-          </button>
-        )}
+    <div className={className}>
+      <div className="md:sticky md:top-28 md:self-start">
+        <h2 id="checklist-heading" className={headingClassName}>
+          Zero <span className="whitespace-nowrap">pabalik-balik</span> checklist
+        </h2>
+        <p className="mt-4 max-w-[40ch] text-lg leading-relaxed text-ink">
+          Have every document ready before you apply, so you avoid repeat trips.
+          Your ticks are saved on this device.
+        </p>
+        <p role="status" className="mt-6 font-display text-2xl text-ink sm:text-3xl">
+          {allReady
+            ? `All ${totalCount} documents ready`
+            : `${checkedCount} of ${totalCount} documents ready`}
+        </p>
       </div>
 
-      <ul className="space-y-3">
-        {requirements.map((item) => {
-          const isChecked = checkedIds.has(item.id);
-          return (
-            <li key={item.id}>
-              <label
-                className={`flex min-h-12 cursor-pointer items-start gap-3.5 rounded-xl border p-4 transition-colors ${
-                  isChecked
-                    ? "border-primary bg-primary-tint/70"
-                    : "border-ink/15 bg-white hover:border-primary"
-                }`}
-              >
-                <input
-                  type="checkbox"
-                  checked={isChecked}
-                  onChange={() => toggleItem(item.id)}
-                  className="mt-0.5 h-6 w-6 shrink-0 cursor-pointer rounded border-ink/50 accent-primary"
-                />
-                <span className="flex-1 space-y-1">
-                  <span className="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <ul
+          ref={listRef}
+          className="divide-y divide-ink/15 overflow-hidden rounded-3xl bg-white"
+        >
+          {requirements.map((item) => {
+            const isChecked = checkedIds.has(item.id);
+            return (
+              <li key={item.id}>
+                <label
+                  className={`flex cursor-pointer items-start gap-4 p-5 transition-colors duration-200 has-[:focus-visible]:outline-3 has-[:focus-visible]:-outline-offset-3 has-[:focus-visible]:outline-primary sm:gap-5 sm:px-8 sm:py-6 ${
+                    isChecked ? "bg-primary-tint" : "hover:bg-primary-tint/60"
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={isChecked}
+                    onChange={() => toggleItem(item.id)}
+                    aria-labelledby={`${item.id}-title`}
+                    aria-describedby={`${item.id}-meaning`}
+                    className="h-7 w-7 shrink-0 cursor-pointer accent-primary focus-visible:outline-none!"
+                  />
+                  <span>
                     <span
-                      className={`text-base font-semibold ${
-                        isChecked
-                          ? "text-primary-deep line-through decoration-2"
-                          : "text-ink"
-                      }`}
+                      id={`${item.id}-title`}
+                      className="block text-xl leading-snug font-medium text-ink"
                     >
                       {item.title}
                     </span>
                     <span
-                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                        isChecked
-                          ? "bg-primary text-white"
-                          : "bg-primary-tint text-ink-soft"
-                      }`}
+                      id={`${item.id}-meaning`}
+                      className="mt-1.5 block max-w-[60ch] text-lg leading-relaxed text-ink-soft"
                     >
-                      {isChecked ? "Ready" : "To prepare"}
+                      {item.plainMeaning}
                     </span>
                   </span>
-                  <span className="block text-sm leading-relaxed text-ink-soft">
-                    {item.plainMeaning}
-                  </span>
-                </span>
-              </label>
-            </li>
-          );
-        })}
-      </ul>
+                </label>
+              </li>
+            );
+          })}
+        </ul>
+
+        {/* Always in place, so ticking a document never moves the page. */}
+        <div className="mt-4 flex min-h-12 flex-wrap items-center gap-x-6 gap-y-2">
+          {allReady && (
+            <a
+              href="#contact"
+              className="inline-flex min-h-12 items-center justify-center rounded-full bg-primary px-6 py-3 text-base font-medium text-white transition-colors duration-200 hover:bg-primary-deep"
+            >
+              Next: {nextStepLabel.toLowerCase()}
+            </a>
+          )}
+          {checkedCount > 0 && (
+            <button
+              type="button"
+              onClick={resetChecklist}
+              className="inline-flex min-h-12 cursor-pointer items-center text-base font-medium text-ink underline underline-offset-4 hover:text-primary-deep"
+            >
+              Clear all ticks
+            </button>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
