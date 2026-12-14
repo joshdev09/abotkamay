@@ -57,8 +57,8 @@ export function CopyButton({
         onClick={handleCopy}
         className={`inline-flex min-h-12 min-w-12 items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition-colors sm:text-base ${
           status === "copied"
-            ? "border-[#0F766E] bg-[#0F766E] text-white"
-            : "border-[#0F766E] bg-white text-[#0F766E] hover:bg-teal-50"
+            ? "border-primary bg-primary text-white"
+            : "border-primary bg-white text-primary hover:bg-primary-tint"
         }`}
       >
         {status === "copied" ? (

@@ -1,20 +1,36 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --background: #f3f8fe;
+  --foreground: #14294d;
   --surface: #ffffff;
-  --surface-subtle: #f1f5f9;
-  --accent: #0f766e;
-  --accent-hover: #115e59;
-  --accent-tint: #f0fdfa;
-  --border: #cbd5e1;
-  --muted: #334155;
+  --surface-subtle: #edf5fd;
+  --accent: #1d56a8;
+  --accent-hover: #154283;
+  --accent-tint: #edf5fd;
+  --border: #c7d3e3;
+  --muted: #43536f;
+
+  /* Brand palette */
+  --ink: #14294d;
+  --ink-soft: #43536f;
+  --sky: #d9e8f8;
+  --sun: #fde9b5;
+  --paper: #fbfdff;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-primary: var(--accent);
+  --color-primary-deep: var(--accent-hover);
+  --color-primary-tint: var(--accent-tint);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-sky: var(--sky);
+  --color-sun: var(--sun);
+  --color-paper: var(--paper);
+  --font-display: var(--font-hedvig), Georgia, serif;
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -36,11 +52,113 @@ body {
 
 /* WCAG 2.4.7: Clear, high-contrast visible focus indicator */
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 3px solid #0f766e;
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
 
 /* Ensure anchor targets clear sticky/top spacing when jumped to */
 #main-content:focus {
   outline: none;
+}
+
+/* Landing page motion: one entrance sequence, then only responses to the visitor. */
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(0.4em);
+  }
+}
+
+@keyframes palm-rise {
+  from {
+    transform: translate(var(--palm-from), 22%);
+  }
+}
+
+.reveal {
+  animation: reveal 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.settle {
+  animation: reveal 0.3s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.palm-left,
+.palm-right {
+  animation: palm-rise 1.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.palm-left {
+  --palm-from: -4%;
+}
+
+.palm-right {
+  --palm-from: 4%;
+  animation-delay: 0.12s;
+}
+
+/* The hand reaches in as the visitor scrolls. Without scroll timelines it is simply there. */
+@keyframes reach {
+  from {
+    translate: -70% 0;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  .reach-hand {
+    animation: reach ease-out both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 45%;
+  }
+}
+
+.search-field {
+  transition:
+    border-color 0.25s ease-out,
+    box-shadow 0.25s ease-out;
+}
+
+.search-field:hover {
+  border-color: var(--accent);
+}
+
+/* The field draws the focus ring, so the input inside it does not need its own. */
+.search-field:has(input:focus-visible) {
+  border-color: var(--accent);
+  box-shadow:
+    0 0 0 2px var(--accent),
+    0 0 0 9px color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.search-field input:focus-visible,
+.results-anchor:focus {
+  outline: none;
+}
+
+.search-icon {
+  transition:
+    color 0.25s ease-out,
+    transform 0.25s ease-out;
+}
+
+.search-field:has(input:focus-visible) .search-icon {
+  color: var(--accent);
+  transform: scale(1.08);
+}
+
+.search-field input::-webkit-search-cancel-button {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

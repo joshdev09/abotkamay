@@ -5,32 +5,15 @@ interface ChannelBadgeProps {
 }
 
 const CHANNEL_STYLES: Record<SubmissionChannel, string> = {
-  "Online Portal": "border-sky-800/30 bg-sky-50 text-[#0C4A6E]",
+  "Online Portal": "border-primary/30 bg-primary-tint text-primary-deep",
   Email: "border-indigo-800/30 bg-indigo-50 text-[#312E81]",
   Viber: "border-purple-800/30 bg-purple-50 text-[#581C87]",
-  "Courier / LBC": "border-amber-900/30 bg-amber-50 text-[#78350F]",
-  "Walk-In": "border-teal-800/30 bg-teal-50 text-[#0F514B]",
+  "Courier / LBC": "border-ink/25 bg-white text-ink",
+  "Walk-In": "border-ink/20 bg-sun text-ink",
 };
 
 function ChannelIcon({ channel }: { channel: SubmissionChannel }) {
   switch (channel) {
-    case "Online Portal":
-      return (
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="h-4 w-4 shrink-0"
-        >
-          <rect width="20" height="14" x="2" y="3" rx="2" />
-          <path d="M8 21h8" />
-          <path d="M12 17v4" />
-        </svg>
-      );
     case "Email":
       return (
         <svg
@@ -79,26 +62,9 @@ function ChannelIcon({ channel }: { channel: SubmissionChannel }) {
           <path d="M12 22V12" />
         </svg>
       );
+    case "Online Portal":
     case "Walk-In":
-      return (
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="h-4 w-4 shrink-0"
-        >
-          <path d="M3 21h18" />
-          <path d="M5 21V7l8-4v18" />
-          <path d="M19 21V11l-6-4" />
-          <path d="M9 9v.01" />
-          <path d="M9 12v.01" />
-          <path d="M9 15v.01" />
-        </svg>
-      );
+      return null;
   }
 }
 

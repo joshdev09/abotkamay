@@ -105,12 +105,12 @@ export function RequirementChecklist({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-[#F8FAFC] p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-ink/15 bg-background p-4">
         <div role="status" aria-live="polite" className="flex items-center gap-2.5">
           {allReady ? (
             <span
               aria-hidden="true"
-              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0F766E] text-white"
+              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-white"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -127,12 +127,12 @@ export function RequirementChecklist({
           ) : (
             <span
               aria-hidden="true"
-              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-[#0F766E] text-xs font-bold text-[#0F766E]"
+              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-primary text-xs font-bold text-primary"
             >
               {checkedCount}
             </span>
           )}
-          <p className="text-base font-semibold text-[#0F172A]">
+          <p className="text-base font-semibold text-ink">
             {allReady
               ? `All ${totalCount} documents ready for submission`
               : `${checkedCount} of ${totalCount} documents checked`}
@@ -143,7 +143,7 @@ export function RequirementChecklist({
           <button
             type="button"
             onClick={resetChecklist}
-            className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-[#0F172A] hover:bg-slate-100"
+            className="inline-flex min-h-12 items-center justify-center rounded-xl border border-ink/25 bg-white px-4 py-2 text-sm font-semibold text-ink hover:bg-primary-tint"
           >
             Reset checklist
           </button>
@@ -158,23 +158,23 @@ export function RequirementChecklist({
               <label
                 className={`flex min-h-12 cursor-pointer items-start gap-3.5 rounded-xl border p-4 transition-colors ${
                   isChecked
-                    ? "border-[#0F766E] bg-teal-50/70"
-                    : "border-slate-200 bg-white hover:border-[#0F766E]"
+                    ? "border-primary bg-primary-tint/70"
+                    : "border-ink/15 bg-white hover:border-primary"
                 }`}
               >
                 <input
                   type="checkbox"
                   checked={isChecked}
                   onChange={() => toggleItem(item.id)}
-                  className="mt-0.5 h-6 w-6 shrink-0 cursor-pointer rounded border-slate-400 accent-[#0F766E]"
+                  className="mt-0.5 h-6 w-6 shrink-0 cursor-pointer rounded border-ink/50 accent-primary"
                 />
                 <span className="flex-1 space-y-1">
                   <span className="flex flex-wrap items-center justify-between gap-2">
                     <span
                       className={`text-base font-semibold ${
                         isChecked
-                          ? "text-[#0F514B] line-through decoration-2"
-                          : "text-[#0F172A]"
+                          ? "text-primary-deep line-through decoration-2"
+                          : "text-ink"
                       }`}
                     >
                       {item.title}
@@ -182,14 +182,14 @@ export function RequirementChecklist({
                     <span
                       className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                         isChecked
-                          ? "bg-[#0F766E] text-white"
-                          : "bg-slate-100 text-[#334155]"
+                          ? "bg-primary text-white"
+                          : "bg-primary-tint text-ink-soft"
                       }`}
                     >
                       {isChecked ? "Ready" : "To prepare"}
                     </span>
                   </span>
-                  <span className="block text-sm leading-relaxed text-[#334155]">
+                  <span className="block text-sm leading-relaxed text-ink-soft">
                     {item.plainMeaning}
                   </span>
                 </span>
