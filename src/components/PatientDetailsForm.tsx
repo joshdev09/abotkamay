@@ -5,6 +5,7 @@ import { CopyButton } from "@/components/CopyButton";
 import { PROGRAM_PAGE_COPY } from "@/data/program-page-copy";
 import type { AssistanceProgram } from "@/data/programs";
 import { useLanguage } from "@/lib/language";
+import { gmailWebLink, openGmailApp } from "@/lib/open-gmail";
 import {
   FIELD_FORMATS,
   buildMessage,
@@ -477,15 +478,20 @@ export function PatientDetailsForm({
           <div className="mt-6 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-3">
             {emailAddress && (
               <>
-                {/* Gmail's own compose page, so it works without an email app set up. */}
+                {/* Phones get the Gmail app. Computers get Gmail's compose page in a new tab. */}
                 <a
-                  href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(emailAddress)}&su=${encodeURIComponent(subjectText)}&body=${encodeURIComponent(bodyText)}`}
+                  href={gmailWebLink({ to: emailAddress, subject: subjectText, body: bodyText })}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() => {
+                  onClick={(event) => {
                     // Always opens: blanks can still be filled in the Gmail draft.
                     if (wrongFields.length > 0) {
                       setUsedAs("gmail");
+                    }
+                    if (
+                      openGmailApp({ to: emailAddress, subject: subjectText, body: bodyText })
+                    ) {
+                      event.preventDefault();
                     }
                   }}
                   className="inline-flex min-h-12 items-center justify-center rounded-full bg-primary px-1.5 py-2 text-center text-base leading-tight font-medium text-white transition-colors duration-200 hover:bg-primary-deep sm:px-5"
