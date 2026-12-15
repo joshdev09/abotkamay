@@ -626,7 +626,7 @@ export const PROGRAMS: AssistanceProgram[] = [
     group: "guarantee-letter",
     plainTitle: "Hospital Bill Guarantee Letter via Viber",
     agencyName: "Office of Sen. Joel Villanueva",
-    officialFullName: "Senate Medical Assistance — Office of Sen. Joel Villanueva",
+    officialFullName: "Senate Medical Assistance",
     oneLineSummary:
       "Issues medical Guarantee Letters by sending patient details and document photos via Viber.",
     overviewSummary:
@@ -744,7 +744,7 @@ Attached are the Hospital Bill, Medical Certificate, Social Case Study, Patient'
     group: "guarantee-letter",
     plainTitle: "Hospital & Medical Guarantee Letter (Email or Courier)",
     agencyName: "Office of Sen. Bong Go",
-    officialFullName: "Constituency Services Unit — Office of Sen. Bong Go",
+    officialFullName: "Constituency Services Unit",
     oneLineSummary:
       "Issues medical Guarantee Letters via email, LBC/JRS/J&T courier, or the Senate PAC Dropbox.",
     overviewSummary:
@@ -885,8 +885,7 @@ Attached are the Hospital Bill, Medical Certificate, Social Case Study, Patient'
     group: "guarantee-letter",
     plainTitle: "Local Congressional District Medical Guarantee Letter",
     agencyName: "Cong. Carlos Bolilia (District Office)",
-    officialFullName:
-      "Congressional District Office — Example: Office of Rep. Carlos Bolilia",
+    officialFullName: "Congressional District Office",
     oneLineSummary:
       "Walk-in medical Guarantee Letters through your local Congressional District Office.",
     overviewSummary:
@@ -997,7 +996,7 @@ Attached are the Hospital Bill, Medical Certificate, Social Case Study, Patient'
     group: "guarantee-letter",
     plainTitle: "Hospital & Procedure Guarantee Letter via Email",
     agencyName: "Office of Sen. Chiz Escudero",
-    officialFullName: "Senate Medical Assistance — Office of Sen. Chiz Escudero",
+    officialFullName: "Senate Medical Assistance",
     oneLineSummary:
       "Accepts standard Guarantee Letter medical assistance requests directly via email.",
     overviewSummary:
@@ -1040,7 +1039,7 @@ Attached are the Hospital Bill, Medical Certificate, Social Case Study, Patient'
     group: "guarantee-letter",
     plainTitle: "Hospital & Medical Guarantee Letter via Email",
     agencyName: "Office of Sen. Raffy Tulfo",
-    officialFullName: "Senate Medical Assistance — Office of Sen. Raffy Tulfo",
+    officialFullName: "Senate Medical Assistance",
     oneLineSummary:
       "Processes standard medical Guarantee Letter requests sent via email.",
     overviewSummary:
@@ -1084,7 +1083,7 @@ Attached are the Hospital Bill, Medical Certificate, Social Case Study, Patient'
     group: "guarantee-letter",
     plainTitle: "Medical Assistance Guarantee Letter via Email",
     agencyName: "Office of Sen. Tito Sotto",
-    officialFullName: "Senate Medical Assistance — Office of Sen. Tito Sotto",
+    officialFullName: "Senate Medical Assistance",
     oneLineSummary:
       "Handles standard medical Guarantee Letter requests through its assistance email.",
     overviewSummary:
@@ -1128,7 +1127,7 @@ Attached are the Hospital Bill, Medical Certificate, Social Case Study, Patient'
     group: "guarantee-letter",
     plainTitle: "Medical & Hospital Guarantee Letter via Email",
     agencyName: "Office of Sen. Win Gatchalian",
-    officialFullName: "Senate Medical Assistance — Office of Sen. Win Gatchalian",
+    officialFullName: "Senate Medical Assistance",
     oneLineSummary:
       "Processes standard medical Guarantee Letter requests sent via email.",
     overviewSummary:
@@ -1171,8 +1170,7 @@ Attached are the Hospital Bill, Medical Certificate, Social Case Study, Patient'
     group: "guarantee-letter",
     plainTitle: "Executive Medical Guarantee Letter via Mail / Courier",
     agencyName: "Office of the President (PACE)",
-    officialFullName:
-      "Office of the President / Presidential Action Center (PACE)",
+    officialFullName: "Presidential Action Center",
     oneLineSummary:
       "Receives medical Guarantee Letter packets via mail or courier (LBC) to Malacañang Complex.",
     overviewSummary:
