@@ -508,13 +508,6 @@ export function PatientDetailsForm({
                 </a>
               </>
             )}
-            {subject && (
-              <CopyButton
-                textToCopy={subjectText}
-                label={copy.copySubject}
-                canCopy={checkBeforeUse}
-              />
-            )}
             <CopyButton
               textToCopy={bodyText}
               label={messageCopy.copyLabel}

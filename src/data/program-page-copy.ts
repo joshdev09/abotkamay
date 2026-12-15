@@ -42,7 +42,6 @@ interface ProgramPageCopy {
   openGmail: string;
   openEmail: string;
   addressedTo: (email: string) => string;
-  copySubject: string;
 
   contactHeadings: Record<SubmissionChannel, string>;
   contactIntro: string;
@@ -172,7 +171,6 @@ export const PROGRAM_PAGE_COPY: Record<Language, ProgramPageCopy> = {
     openGmail: "Open in Gmail",
     openEmail: "Use another email app",
     addressedTo: (email) => `, addressed to ${email}`,
-    copySubject: "Copy subject",
 
     contactHeadings: {
       "Online Portal": "Where to apply",
@@ -310,7 +308,6 @@ export const PROGRAM_PAGE_COPY: Record<Language, ProgramPageCopy> = {
     openGmail: "Buksan sa Gmail",
     openEmail: "Gumamit ng ibang email app",
     addressedTo: (email) => `, para sa ${email}`,
-    copySubject: "Kopyahin ang subject",
 
     contactHeadings: {
       "Online Portal": "Saan mag-a-apply",

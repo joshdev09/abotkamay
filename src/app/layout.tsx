@@ -18,8 +18,8 @@ const displaySerif = Hedvig_Letters_Serif({
 
 export const metadata: Metadata = {
   title: {
-    template: "%s | AbotKamay PH",
-    default: "AbotKamay PH — Plain-Language Guide to Philippine Medical Assistance",
+    template: "%s | AbotKamay",
+    default: "AbotKamay",
   },
   description:
     "Find tax-funded Philippine government medical assistance programs—DOH MAIFIP, PCSO MAP, DSWD AICS, PhilHealth Konsulta, and Guarantee Letters—with clear requirements checklists.",

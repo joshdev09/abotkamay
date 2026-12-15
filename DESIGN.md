@@ -86,7 +86,7 @@ Content sits in a centered container (`max-w-7xl px-4 sm:px-8 lg:px-12`).
 ### Zone 3: Centered Pill Search Bar
 * Centered under the subheadline (`max-w-2xl`), white, fully rounded, at least 64px tall.
 * Magnifying glass on the left, with no vertical divider. A **Clear** button appears on the right while there is text.
-* The label sits inside the field as the placeholder and can wrap on small phones.
+* The label sits inside the field as the placeholder and always shows the full question on one line. Below 480px its text shrinks to fit the bar (`.search-placeholder` in globals.css), so it is the one exception to the 16px minimum.
 * Typing shows up to 3 matching programs under the field, then a "See all" button that moves to the results.
 * Do *not* add need shortcut buttons (Hospital bill, Lab test, Medicines, Dialysis, Chemotherapy). People find these by typing them, so search must keep supporting those words.
 
