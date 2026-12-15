@@ -20,7 +20,7 @@ function FooterContent({ language }: { language: Language }) {
     <div className="grid grid-cols-1 gap-10 text-base leading-relaxed text-ink-soft sm:grid-cols-2 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:gap-12">
       <div className="sm:col-span-2 md:col-span-1">
         <div className="flex flex-wrap items-center gap-4">
-          <BrandMark className="h-16 w-16 shrink-0" />
+          <BrandMark className="h-12 shrink-0" />
           <p className="font-display text-2xl leading-none text-ink">
             AbotKamay
           </p>

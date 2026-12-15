@@ -37,7 +37,7 @@ Use the Tailwind names in components, not raw hex values.
 | `paper` | `--paper` | `#FBFDFF` | Landing hero and group page header background |
 | `sky` | `--sky` | `#D9E8F8` | Directory section, National Programs accents, selected language |
 | `sun` | `--sun` | `#FDE9B5` | Guarantee Letter accents, Walk-In badge |
-| `ink` | `--ink` | `#14294D` | Headings, body text, logo tile |
+| `ink` | `--ink` | `#14294D` | Headings, body text, logo |
 | `ink-soft` | `--ink-soft` | `#43536F` | Supporting text, captions, counts |
 | `primary` | `--accent` | `#1D56A8` | Links, main buttons, focus rings, checkboxes |
 | `primary-deep` | `--accent-hover` | `#154283` | Hover state of primary |
@@ -114,10 +114,16 @@ Sky section.
 5. *Show all programs:* one white pill button below the cards, only while a category or search is active. It is the way back to all programs.
 6. *No results:* say so plainly and offer a button that shows all programs.
 
-### Footer (SiteFooter.tsx, BrandMark.tsx)
+### Logo (BrandMark.tsx)
+
+Two hands reaching for each other, in `ink` on a clear background (`src/assets/logo-hands.png`). It appears beside the AbotKamay wordmark in the header (28px high, 32px from 640px) and footer (48px). Below 440px the header shows only the hands, with the name kept for screen readers, so the language switch fits on the same line.
+
+The browser tab and home screen icons (`src/app/favicon.ico`, `icon.png`, `apple-icon.png`) show the hands in white on an `ink` square, with the arms running off the edges, so they stay visible on light and dark tabs.
+
+### Footer (SiteFooter.tsx)
 The same content on every page. Three columns from 768px, stacked on phones. No link lists.
 
-1. *Brand:* the logo beside the wordmark in the display serif, with a one-sentence description. The logo is two cupped hands (`sky` and white) holding the `sun` on a rounded `ink` tile. Use only these colors.
+1. *Brand:* the logo beside the wordmark in the display serif, with a one-sentence description.
 2. *Our team:* the members' full names, one per line and never wrapped.
 3. *Before you go:* the reminder to confirm documents with the hospital or agency.
 

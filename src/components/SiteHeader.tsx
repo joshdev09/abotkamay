@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { BrandMark } from "@/components/BrandMark";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { isTranslatedPath } from "@/data/program-groups";
@@ -98,9 +99,11 @@ export function PageHeader({ showLanguages }: { showLanguages: boolean }) {
       <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-x-3 px-4 py-2 sm:px-8 sm:py-4 lg:px-12">
         <Link
           href="/"
-          className="inline-flex min-h-12 items-center rounded-lg font-display text-[1.375rem] leading-none whitespace-nowrap text-ink transition-colors duration-200 hover:text-primary sm:text-2xl"
+          className="inline-flex min-h-12 items-center gap-2.5 rounded-lg font-display text-[1.375rem] leading-none whitespace-nowrap text-ink transition-colors duration-200 hover:text-primary sm:gap-3 sm:text-2xl"
         >
-          AbotKamay 
+          <BrandMark className="h-7 shrink-0 sm:h-8" />
+          {/* Small phones show only the hands, so the language switch fits beside them. */}
+          <span className="max-[27.5rem]:sr-only">AbotKamay</span>
         </Link>
         {showLanguages && <LanguageToggle />}
       </div>
