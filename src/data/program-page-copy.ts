@@ -169,7 +169,7 @@ export const PROGRAM_PAGE_COPY: Record<Language, ProgramPageCopy> = {
       "Some details are still blank or need fixing. Fill them in the Gmail draft before you send it.",
     subject: "Subject:",
     openGmail: "Open in Gmail",
-    openEmail: "Use another email app",
+    openEmail: "Other email",
     addressedTo: (email) => `, addressed to ${email}`,
 
     contactHeadings: {
@@ -306,7 +306,7 @@ export const PROGRAM_PAGE_COPY: Record<Language, ProgramPageCopy> = {
       "May detalye pang blangko o kailangang itama. Ayusin ito sa Gmail draft bago mo ipadala.",
     subject: "Subject:",
     openGmail: "Buksan sa Gmail",
-    openEmail: "Gumamit ng ibang email app",
+    openEmail: "Ibang email",
     addressedTo: (email) => `, para sa ${email}`,
 
     contactHeadings: {

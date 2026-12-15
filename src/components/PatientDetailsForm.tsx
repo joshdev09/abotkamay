@@ -473,7 +473,8 @@ export function PatientDetailsForm({
             </p>
           </div>
 
-          <div className="mt-6 flex flex-wrap gap-3">
+          {/* Phones: the two email buttons side by side, Copy message full width below. */}
+          <div className="mt-6 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-3">
             {emailAddress && (
               <>
                 {/* Gmail's own compose page, so it works without an email app set up. */}
@@ -487,7 +488,7 @@ export function PatientDetailsForm({
                       setUsedAs("gmail");
                     }
                   }}
-                  className="inline-flex min-h-12 items-center justify-center rounded-full bg-primary px-5 py-2.5 text-base font-medium text-white transition-colors duration-200 hover:bg-primary-deep"
+                  className="inline-flex min-h-12 items-center justify-center rounded-full bg-primary px-1.5 py-2 text-center text-base leading-tight font-medium text-white transition-colors duration-200 hover:bg-primary-deep sm:px-5"
                 >
                   {copy.openGmail}
                   <span className="sr-only">
@@ -501,7 +502,7 @@ export function PatientDetailsForm({
                       event.preventDefault();
                     }
                   }}
-                  className="inline-flex min-h-12 items-center justify-center rounded-full border border-primary bg-white px-5 py-2.5 text-base font-medium text-primary transition-colors duration-200 hover:bg-primary-tint"
+                  className="inline-flex min-h-12 items-center justify-center rounded-full border border-primary bg-white px-1.5 py-2 text-center text-base leading-tight font-medium text-primary transition-colors duration-200 hover:bg-primary-tint sm:px-5"
                 >
                   {copy.openEmail}
                   <span className="sr-only">{copy.addressedTo(emailAddress)}</span>
@@ -512,6 +513,7 @@ export function PatientDetailsForm({
               textToCopy={bodyText}
               label={messageCopy.copyLabel}
               canCopy={checkBeforeUse}
+              stretch
             />
           </div>
           {triedToUse && wrongFields.length > 0 && (

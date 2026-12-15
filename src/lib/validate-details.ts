@@ -43,6 +43,11 @@ function checkFormat(key: FieldKey, value: string): FieldError | undefined {
   switch (key) {
     case "patientName":
     case "requesterName":
+      if (!isName(value)) {
+        return "invalid";
+      }
+      // One letter is a start, not a full name, so ask for the full name.
+      return (value.match(/\p{L}/gu) ?? []).length < 2 ? "required" : undefined;
     case "relationship":
       return isName(value) ? undefined : "invalid";
     case "birthday":

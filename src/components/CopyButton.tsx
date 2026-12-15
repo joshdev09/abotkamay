@@ -9,6 +9,8 @@ interface CopyButtonProps {
   label: string;
   /** Return false to stop the copy, such as when a form still has mistakes. */
   canCopy?: () => boolean;
+  /** Fills the width on phones, to match the buttons stacked with it. */
+  stretch?: boolean;
 }
 
 function copyWithSelection(text: string): boolean {
@@ -33,7 +35,7 @@ function copyWithSelection(text: string): boolean {
   }
 }
 
-export function CopyButton({ textToCopy, label, canCopy }: CopyButtonProps) {
+export function CopyButton({ textToCopy, label, canCopy, stretch }: CopyButtonProps) {
   const copy = PROGRAM_PAGE_COPY[useLanguage()];
   const [status, setStatus] = useState<"idle" | "copied" | "error">("idle");
 
@@ -63,11 +65,15 @@ export function CopyButton({ textToCopy, label, canCopy }: CopyButtonProps) {
   };
 
   return (
-    <div className="inline-flex items-center gap-2">
+    <div
+      className={
+        stretch ? "col-span-2 flex w-full items-center sm:inline-flex sm:w-auto" : "inline-flex items-center gap-2"
+      }
+    >
       <button
         type="button"
         onClick={handleCopy}
-        className={`inline-flex min-h-12 min-w-12 items-center justify-center gap-2 cursor-pointer rounded-full border px-5 py-2.5 text-base font-medium transition-colors duration-200 ${
+        className={`inline-flex min-h-12 min-w-12 ${stretch ? "w-full sm:w-auto" : ""} items-center justify-center gap-2 cursor-pointer rounded-full border px-5 py-2.5 text-base font-medium transition-colors duration-200 ${
           status === "copied"
             ? "border-primary bg-primary text-white"
             : "border-primary bg-white text-primary hover:bg-primary-tint"
