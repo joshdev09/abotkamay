@@ -190,7 +190,7 @@ export const PROGRAMS: AssistanceProgram[] = [
     overviewSummary:
       "DOH MAIFIP helps pay hospital confinement bills, diagnostic scans, surgeries, dialysis, and medicines that PhilHealth does not fully cover. Assistance is processed through hospital Malasakit Centers, Medical Social Service desks, or Provincial DOH Offices and applied directly to your bill.",
     hospitalEligibilityNote:
-      "Works across DOH-retained public hospitals and accredited partner facilities. Before lining up, check whether your hospital is listed in the official DOH Hospitals Directory.",
+      "Works across DOH-retained public hospitals and accredited partner facilities. Before lining up, check whether your hospital is listed in the official DOH Health Facility Registry.",
     channel: "Walk-In",
     channelSummary:
       "Walk-In at a Hospital Malasakit Center, Medical Social Service (MSS) Desk, or Provincial DOH Office (PDOHO).",
@@ -223,8 +223,8 @@ export const PROGRAMS: AssistanceProgram[] = [
     ],
     officialLinks: [
       {
-        label: "Check Accredited Facilities (DOH Hospitals Directory)",
-        url: "https://doh.gov.ph/doh-hospitals-directory",
+        label: "Check Accredited Facilities (DOH Health Facility Registry)",
+        url: "https://nhfr.doh.gov.ph/VActivefacilitiesList",
         note: "Verify if your public or partner hospital is listed under DOH.",
       },
     ],
@@ -263,7 +263,7 @@ export const PROGRAMS: AssistanceProgram[] = [
         stepNumber: 1,
         title: "Verify your hospital in the DOH directory",
         description:
-          "Check doh.gov.ph/doh-hospitals-directory or ask your hospital billing desk if they process DOH MAIFIP assistance.",
+          "Check nhfr.doh.gov.ph or ask your hospital billing desk if they process DOH MAIFIP assistance.",
       },
       {
         stepNumber: 2,
@@ -327,7 +327,7 @@ export const PROGRAMS: AssistanceProgram[] = [
       {
         id: "pcso-portal-url",
         label: "PCSO Online MAP Application URL",
-        value: "https://www.onlinemap.pcso.gov.ph",
+        value: "https://onlinemap.pcso.gov.ph",
         helperText:
           "Also reachable via pcso.gov.ph under E-Services > Online MAP Application.",
         copyLabel: "Copy Portal URL",
@@ -336,7 +336,7 @@ export const PROGRAMS: AssistanceProgram[] = [
     officialLinks: [
       {
         label: "Open PCSO Online MAP Portal",
-        url: "https://www.onlinemap.pcso.gov.ph",
+        url: "https://onlinemap.pcso.gov.ph",
         note: "Official online system for uploading PDF requirements and tracking requests.",
       },
       {
@@ -750,7 +750,7 @@ Attached are the Hospital Bill, Medical Certificate, Social Case Study, Patient'
     overviewSummary:
       "The Office of Sen. Bong Go processes medical Guarantee Letters for hospital bills, diagnostics, and treatments through email or physical dropbox/courier submission. Verify that your hospital is in the DOH directory and submit all five required documents clearly.",
     hospitalEligibilityNote:
-      "Confirm your hospital listing via the official DOH Hospitals Directory (doh.gov.ph/doh-hospitals-directory) and check with hospital billing that they accept Senate Guarantee Letters.",
+      "Confirm your hospital listing via the official DOH Health Facility Registry (nhfr.doh.gov.ph) and check with hospital billing that they accept Senate Guarantee Letters.",
     channel: "Email",
     channelSummary:
       "Email malasakit@senatorbonggo.ph (concerns: senbgconcerns@gmail.com) or send via LBC / JRS / J&T or Senate PAC Dropbox in Pasay City.",
@@ -805,8 +805,8 @@ Attached are the Hospital Bill, Medical Certificate, Social Case Study, Patient'
     messageTemplate: buildEmailGlTemplate("Senator Bong Go"),
     officialLinks: [
       {
-        label: "Check Hospital Listing (DOH Hospitals Directory)",
-        url: "https://doh.gov.ph/doh-hospitals-directory",
+        label: "Check Hospital Listing (DOH Health Facility Registry)",
+        url: "https://nhfr.doh.gov.ph/VActivefacilitiesList",
         note: "Verify your hospital is listed before submitting your Guarantee Letter request.",
       },
     ],
@@ -852,7 +852,7 @@ Attached are the Hospital Bill, Medical Certificate, Social Case Study, Patient'
         stepNumber: 1,
         title: "Check the DOH hospital listing",
         description:
-          "Confirm your hospital appears in doh.gov.ph/doh-hospitals-directory and ask hospital billing if they accept Senate Guarantee Letters.",
+          "Confirm your hospital appears in nhfr.doh.gov.ph and ask hospital billing if they accept Senate Guarantee Letters.",
       },
       {
         stepNumber: 2,

@@ -76,7 +76,7 @@ const FILIPINO_DETAILS: Record<string, FilipinoDetails> = {
     overview:
       "Tumutulong ang DOH MAIFIP na bayaran ang pagkaka-ospital, diagnostic scan, operasyon, dialysis, at gamot na hindi ganap na sagot ng PhilHealth. Pinoproseso ang tulong sa mga Malasakit Center, Medical Social Service desk, o Provincial DOH Office, at direktang ibinabawas sa bayarin mo.",
     hospitalNote:
-      "Magagamit sa mga pampublikong ospital na hawak ng DOH at sa mga accredited na partner. Bago pumila, tingnan kung nakalista ang ospital mo sa opisyal na DOH Hospitals Directory.",
+      "Magagamit sa mga pampublikong ospital na hawak ng DOH at sa mga accredited na partner. Bago pumila, tingnan kung nakalista ang ospital mo sa opisyal na DOH Health Facility Registry.",
     channelSummary:
       "Mag-walk-in sa Malasakit Center ng ospital, Medical Social Service (MSS) Desk, o Provincial DOH Office (PDOHO).",
     contacts: {
@@ -88,8 +88,8 @@ const FILIPINO_DETAILS: Record<string, FilipinoDetails> = {
       },
     },
     links: {
-      "https://doh.gov.ph/doh-hospitals-directory": {
-        label: "Tingnan ang mga accredited na ospital (DOH Hospitals Directory)",
+      "https://nhfr.doh.gov.ph/VActivefacilitiesList": {
+        label: "Tingnan ang mga accredited na ospital (DOH Health Facility Registry)",
         note: "Alamin kung nakalista sa DOH ang pampubliko o partner na ospital mo.",
       },
     },
@@ -107,7 +107,7 @@ const FILIPINO_DETAILS: Record<string, FilipinoDetails> = {
       {
         title: "Tingnan kung nasa DOH directory ang ospital mo",
         description:
-          "Tingnan ang doh.gov.ph/doh-hospitals-directory o itanong sa billing desk ng ospital kung nagpoproseso sila ng tulong mula sa DOH MAIFIP.",
+          "Tingnan ang nhfr.doh.gov.ph o itanong sa billing desk ng ospital kung nagpoproseso sila ng tulong mula sa DOH MAIFIP.",
       },
       {
         title: "Kumpletuhin ang apat na pangunahing dokumento",
@@ -147,7 +147,7 @@ const FILIPINO_DETAILS: Record<string, FilipinoDetails> = {
       },
     },
     links: {
-      "https://www.onlinemap.pcso.gov.ph": {
+      "https://onlinemap.pcso.gov.ph": {
         label: "Buksan ang PCSO Online MAP Portal",
         note: "Opisyal na online system para sa pag-upload ng mga PDF at pagsubaybay sa hiling.",
       },
@@ -371,7 +371,7 @@ const FILIPINO_DETAILS: Record<string, FilipinoDetails> = {
     overview:
       "Nagpoproseso ang Office of Sen. Bong Go ng Guarantee Letter para sa bayarin sa ospital, diagnostic test, at gamutan sa pamamagitan ng email, dropbox, o courier. Tiyaking nasa DOH directory ang ospital mo at isumite nang malinaw ang lahat ng limang dokumento.",
     hospitalNote:
-      "Tingnan kung nakalista ang ospital mo sa opisyal na DOH Hospitals Directory (doh.gov.ph/doh-hospitals-directory), at tiyakin sa billing ng ospital na tumatanggap sila ng Guarantee Letter ng Senado.",
+      "Tingnan kung nakalista ang ospital mo sa opisyal na DOH Health Facility Registry (nhfr.doh.gov.ph), at tiyakin sa billing ng ospital na tumatanggap sila ng Guarantee Letter ng Senado.",
     channelSummary:
       "Mag-email sa malasakit@senatorbonggo.ph (para sa mga concern: senbgconcerns@gmail.com) o ipadala sa LBC / JRS / J&T o sa Senate PAC Dropbox sa Pasay City.",
     contacts: {
@@ -396,8 +396,8 @@ const FILIPINO_DETAILS: Record<string, FilipinoDetails> = {
       },
     },
     links: {
-      "https://doh.gov.ph/doh-hospitals-directory": {
-        label: "Tingnan kung nakalista ang ospital (DOH Hospitals Directory)",
+      "https://nhfr.doh.gov.ph/VActivefacilitiesList": {
+        label: "Tingnan kung nakalista ang ospital (DOH Health Facility Registry)",
         note: "Tiyaking nakalista ang ospital mo bago humiling ng Guarantee Letter.",
       },
     },
@@ -417,7 +417,7 @@ const FILIPINO_DETAILS: Record<string, FilipinoDetails> = {
       {
         title: "Tingnan ang listahan ng ospital ng DOH",
         description:
-          "Tiyaking nasa doh.gov.ph/doh-hospitals-directory ang ospital mo at itanong sa billing kung tumatanggap sila ng Guarantee Letter ng Senado.",
+          "Tiyaking nasa nhfr.doh.gov.ph ang ospital mo at itanong sa billing kung tumatanggap sila ng Guarantee Letter ng Senado.",
       },
       {
         title: "Ihanda ang lahat ng 5 dokumento na may orihinal na pirma",
