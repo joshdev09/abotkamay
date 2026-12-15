@@ -120,6 +120,27 @@ body {
     box-shadow 0.25s ease-out;
 }
 
+/* The search bar's own width sizes its placeholder, so the full question stays
+   on one line. --widths is how many times wider than its font size the question is. */
+.search-field {
+  container-type: inline-size;
+  --widths: 21;
+}
+
+:lang(fil) .search-field {
+  --widths: 19.5;
+}
+
+.search-placeholder {
+  font-size: min(1rem, calc((100cqi - 4.75rem) / var(--widths)));
+}
+
+@media (width >= 40rem) {
+  .search-placeholder {
+    font-size: min(1.125rem, calc((100cqi - 5.5rem) / var(--widths)));
+  }
+}
+
 .search-field:hover {
   border-color: var(--accent);
 }

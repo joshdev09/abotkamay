@@ -146,10 +146,10 @@ export function LandingExperience({
                 <circle cx="10.5" cy="10.5" r="7" />
                 <path d="m20.5 20.5-5-5" />
               </svg>
-              {/* The label doubles as the placeholder so the full question can wrap on small phones. */}
+              {/* The label doubles as the placeholder. It shrinks to keep the full question on one line. */}
               <label
                 htmlFor="program-search"
-                className={`pointer-events-none absolute right-5 left-14 text-base leading-snug text-ink-soft sm:left-[4.25rem] sm:text-lg ${
+                className={`search-placeholder pointer-events-none absolute right-5 left-14 leading-snug whitespace-nowrap text-ink-soft sm:left-[4.25rem] ${
                   query ? "opacity-0" : ""
                 }`}
               >
