@@ -4,11 +4,15 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { PRECHECK_COPY } from "@/data/precheck-copy";
 import type { PreCheckRule } from "@/data/programs";
 import {
-  ASK_ABOUT_AGE_MONTHS,
   checkDocument,
+  DOCUMENTS,
+  getStatus,
   type CheckResult,
   type CheckStatus,
   type DateFinding,
+  type ExpiryFinding,
+  type Flag,
+  type QuestionId,
 } from "@/lib/document-check";
 import { useLanguage, type Language } from "@/lib/language";
 import { ReadError, readDocument, type ReadErrorCode } from "@/lib/read-document";
@@ -16,7 +20,11 @@ import { ReadError, readDocument, type ReadErrorCode } from "@/lib/read-document
 type Job =
   | { phase: "idle" }
   | { phase: "reading"; progress: number }
-  | { phase: "done"; result: CheckResult }
+  | {
+      phase: "done";
+      result: CheckResult;
+      answers: Partial<Record<QuestionId, boolean>>;
+    }
   /** The photo is kept only so it can be tried again. */
   | { phase: "error"; code: ReadErrorCode; file: File };
 
@@ -66,18 +74,22 @@ function ResultRow({
   );
 }
 
+type Copy = (typeof PRECHECK_COPY)[Language];
+
+function formatDate(date: Date, copy: Copy) {
+  return date.toLocaleDateString(copy.locale, {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+}
+
 function describeDate(
   finding: DateFinding,
-  language: Language,
-  maxAgeMonths: number | undefined
+  copy: Copy,
+  maxAgeDays: number
 ): { value: string; note: string } {
-  const copy = PRECHECK_COPY[language];
-  const format = (date: Date) =>
-    date.toLocaleDateString(copy.locale, {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    });
+  const format = (date: Date) => formatDate(date, copy);
 
   if (finding.state === "missing") {
     return { value: copy.noDate, note: copy.noDateNote };
@@ -89,20 +101,12 @@ function describeDate(
     };
   }
 
-  const months = maxAgeMonths ?? ASK_ABOUT_AGE_MONTHS;
   const value = format(finding.date);
   switch (finding.age) {
     case "within":
-      return {
-        value,
-        note: finding.usableUntil
-          ? copy.withinLimit(months, format(finding.usableUntil))
-          : copy.withinNoLimit(months),
-      };
+      return { value, note: copy.withinLimit(maxAgeDays, format(finding.usableUntil)) };
     case "over-limit":
-      return { value, note: copy.overLimit(months) };
-    case "old":
-      return { value, note: copy.oldNoLimit(months) };
+      return { value, note: copy.overLimit(maxAgeDays) };
     case "future":
       return { value, note: copy.future };
     case "ambiguous":
@@ -113,19 +117,124 @@ function describeDate(
   }
 }
 
+function describeExpiry(finding: ExpiryFinding, copy: Copy) {
+  if (finding.state === "missing") {
+    return { value: copy.noDate, note: copy.expiryMissingNote };
+  }
+  return {
+    value: finding.dates.map((date) => formatDate(date, copy)).join("; "),
+    note: finding.unsure
+      ? copy.expiryUnsure
+      : finding.expired
+        ? copy.expiryExpired
+        : copy.expiryValid,
+  };
+}
+
+function describeFlag(flag: Flag, result: CheckResult, copy: Copy) {
+  switch (flag.id) {
+    case "too-old": {
+      const kind = result.kind === "letter" ? "medical" : result.kind;
+      const days = DOCUMENTS[result.kind].dates;
+      return {
+        name: copy.flags.tooOld[kind],
+        note: copy.flags.tooOldNote[kind](typeof days === "number" ? days : 0),
+      };
+    }
+    case "low-resolution":
+      return {
+        name: copy.flags.lowResolution,
+        note: copy.flags.lowResolutionNote(flag.width),
+      };
+    case "too-large":
+      return {
+        name: copy.flags.tooLarge,
+        note: copy.flags.tooLargeNote(
+          flag.megabytes.toLocaleString(copy.locale, { maximumFractionDigits: 1 })
+        ),
+      };
+  }
+}
+
+/** One Yes / No question. A "No" is a red flag and says what to do. */
+function Question({
+  name,
+  question,
+  answer,
+  onAnswer,
+  copy,
+}: {
+  name: string;
+  question: string;
+  answer: boolean | undefined;
+  onAnswer: (value: boolean) => void;
+  copy: Copy;
+}) {
+  return (
+    <fieldset className="py-4">
+      <legend className="float-left w-full max-w-[60ch] text-lg leading-snug text-ink">
+        {question}
+      </legend>
+      <div className="clear-both flex flex-wrap gap-3 pt-3">
+        {[true, false].map((value) => {
+          const isChosen = answer === value;
+          return (
+            <label key={String(value)} className="cursor-pointer">
+              <input
+                type="radio"
+                name={name}
+                checked={isChosen}
+                onChange={() => onAnswer(value)}
+                className="peer sr-only"
+              />
+              <span
+                className={`inline-flex min-h-12 min-w-20 items-center justify-center rounded-full border px-5 text-base font-medium transition-colors duration-200 peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary ${
+                  isChosen
+                    ? value
+                      ? "border-primary bg-primary text-white"
+                      : "border-ink bg-ink text-white"
+                    : "border-primary bg-white text-primary hover:bg-primary-tint"
+                }`}
+              >
+                {value ? copy.yes : copy.no}
+              </span>
+            </label>
+          );
+        })}
+      </div>
+      {answer === false && (
+        <p className="mt-3 max-w-[60ch] text-base leading-relaxed font-medium text-ink">
+          {copy.noNote}
+        </p>
+      )}
+    </fieldset>
+  );
+}
+
 /** The feedback card. An early check only, never a promise of acceptance. */
 function ResultCard({
+  id,
   result,
+  answers,
+  onAnswer,
   language,
-  maxAgeMonths,
 }: {
+  id: string;
   result: CheckResult;
+  answers: Partial<Record<QuestionId, boolean>>;
+  onAnswer: (question: QuestionId, value: boolean) => void;
   language: Language;
-  maxAgeMonths: number | undefined;
 }) {
   const copy = PRECHECK_COPY[language];
-  const style = STATUS_STYLES[result.status];
-  const date = describeDate(result.date, language, maxAgeMonths);
+  const status = getStatus(result, answers);
+  const style = STATUS_STYLES[status];
+  const maxAgeDays = DOCUMENTS[result.kind].dates;
+  const date =
+    result.date && typeof maxAgeDays === "number"
+      ? describeDate(result.date, copy, maxAgeDays)
+      : null;
+  const expiry = result.expiry ? describeExpiry(result.expiry, copy) : null;
+  const hasRows = result.readable && (date || expiry || result.details.length > 0);
 
   return (
     <div className={`rounded-2xl border bg-white p-5 sm:p-6 ${style.card}`}>
@@ -146,8 +255,24 @@ function ResultCard({
             <path d={style.path} />
           </svg>
         </span>
-        {copy.statuses[result.status]}
+        {copy.statuses[status]}
       </p>
+
+      {result.flags.length > 0 && (
+        <ul className="mt-4 space-y-3">
+          {result.flags.map((flag) => {
+            const { name, note } = describeFlag(flag, result, copy);
+            return (
+              <li key={flag.id} className="border-l-4 border-ink pl-4">
+                <p className="text-lg leading-snug font-medium text-ink">{name}</p>
+                <p className="mt-1 max-w-[60ch] text-base leading-relaxed text-ink">
+                  {note}
+                </p>
+              </li>
+            );
+          })}
+        </ul>
+      )}
 
       {!(result.readable && result.recognized) && (
         <p className="mt-3 max-w-[60ch] text-lg leading-relaxed text-ink">
@@ -155,30 +280,37 @@ function ResultCard({
         </p>
       )}
 
-      {result.readable && (
+      {hasRows && (
         <dl className="mt-3 divide-y divide-ink/15 border-y border-ink/15">
-          <ResultRow label={copy.issueDate} value={date.value} note={date.note} />
-          {result.details.map(({ id, found }) => (
+          {date && <ResultRow label={copy.issueDate} value={date.value} note={date.note} />}
+          {expiry && (
+            <ResultRow label={copy.expiryDate} value={expiry.value} note={expiry.note} />
+          )}
+          {result.details.map(({ id: detail, found }) => (
             <ResultRow
-              key={id}
-              label={copy.details[id]}
+              key={detail}
+              label={copy.details[detail]}
               value={found ? copy.found : copy.notFound}
             />
           ))}
-          <ResultRow
-            label={copy.byHand}
-            value={
-              <ul className="list-disc space-y-1 pl-5">
-                {result.handChecks.map((id) => (
-                  <li key={id}>
-                    {id === "signature" ? copy.byHandSignature : copy.byHandNames}
-                  </li>
-                ))}
-              </ul>
-            }
-          />
         </dl>
       )}
+
+      <div className="mt-6">
+        <p className="text-lg font-medium text-ink">{copy.byHand}</p>
+        <div className="mt-1 divide-y divide-ink/15 border-b border-ink/15">
+          {result.questions.map((question) => (
+            <Question
+              key={question}
+              name={`${id}-${question}`}
+              question={copy.questions[question]}
+              answer={answers[question]}
+              onAnswer={(value) => onAnswer(question, value)}
+              copy={copy}
+            />
+          ))}
+        </div>
+      </div>
 
       <p className="mt-4 max-w-[60ch] text-base leading-relaxed text-ink-soft">
         {copy.disclaimer}
@@ -222,7 +354,7 @@ export function DocumentPreCheck({
     panelRef.current?.focus({ preventScroll: true });
 
     try {
-      const { text, confidence } = await readDocument(file, {
+      const { text, clearWords, width } = await readDocument(file, {
         signal: controller.signal,
         onProgress: (progress) => {
           if (!controller.signal.aborted) {
@@ -232,7 +364,14 @@ export function DocumentPreCheck({
       });
       setJob({
         phase: "done",
-        result: checkDocument(text, confidence, rule, new Date()),
+        result: checkDocument(
+          text,
+          clearWords,
+          rule,
+          { width, bytes: file.size },
+          new Date()
+        ),
+        answers: {},
       });
     } catch (error) {
       // After a cancel, a newer check may already be running.
@@ -291,7 +430,7 @@ export function DocumentPreCheck({
       : job.phase === "error"
         ? `${copy.errorHeading}. ${copy.errors[job.code]}`
         : job.phase === "done"
-          ? copy.statuses[job.result.status]
+          ? copy.statuses[getStatus(job.result, job.answers)]
           : "";
 
   return (
@@ -351,9 +490,17 @@ export function DocumentPreCheck({
 
         {job.phase === "done" && (
           <ResultCard
+            id={id}
             result={job.result}
+            answers={job.answers}
+            onAnswer={(question, value) =>
+              setJob((current) =>
+                current.phase === "done"
+                  ? { ...current, answers: { ...current.answers, [question]: value } }
+                  : current
+              )
+            }
             language={language}
-            maxAgeMonths={rule.maxAgeMonths}
           />
         )}
 

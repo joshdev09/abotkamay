@@ -322,6 +322,13 @@ export function buildMessage(
           : `, on behalf of my ${relationship}`
         : ""
     );
+  } else if (kind === "email") {
+    // A patient writing for themselves signs the letter with their own name.
+    body.push("\n\n", {
+      field: "patientName",
+      value: details.patientName.trim(),
+      placeholder: "Full Name",
+    });
   }
 
   return { subject: subject ? fillTemplate(subject, details, language) : null, body };

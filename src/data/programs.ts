@@ -7,14 +7,12 @@ export type SubmissionChannel =
   | "Courier / LBC"
   | "Walk-In";
 
-export type PreCheckDocument = "medical" | "indigency" | "bill";
+export type PreCheckDocument = "medical" | "indigency" | "bill" | "letter" | "id";
 
 /** Lets people check a photo of this document on their own device first. */
 export interface PreCheckRule {
-  /** Kinds of document this requirement accepts. */
+  /** Kinds of document this requirement accepts. Their rules are in document-check.ts. */
   documents: PreCheckDocument[];
-  /** Only when the agency itself publishes an age limit. Never guess one. */
-  maxAgeMonths?: number;
 }
 
 export interface RequirementItem {
@@ -89,6 +87,7 @@ const STANDARD_GL_REQUIREMENTS: RequirementItem[] = [
     title: "Signed Request Letter",
     plainMeaning:
       "A short letter addressed to the Senator or office asking for medical assistance, signed by the patient or family caregiver with your address and active mobile number.",
+    preCheck: { documents: ["letter"] },
   },
   {
     id: "medical-abstract",
@@ -116,6 +115,7 @@ const STANDARD_GL_REQUIREMENTS: RequirementItem[] = [
     title: "Valid IDs of Patient and Representative",
     plainMeaning:
       "Clear photocopies of government-issued IDs for both the patient and the relative or caregiver submitting the request.",
+    preCheck: { documents: ["id"] },
   },
 ];
 
@@ -248,6 +248,7 @@ export const PROGRAMS: AssistanceProgram[] = [
         title: "Valid Government ID (Patient & Representative)",
         plainMeaning:
           "Photocopies and originals of valid IDs for the patient and the caregiver (bantay) applying on their behalf.",
+        preCheck: { documents: ["id"] },
       },
       {
         id: "doh-indigency",
@@ -458,9 +459,7 @@ export const PROGRAMS: AssistanceProgram[] = [
         title: "Medical Certificate or Clinical Abstract",
         plainMeaning:
           "Recent doctor-signed medical summary showing the diagnosis and physician's PRC license number.",
-        // DSWD Field Offices I, VIII and X publish a 3-month limit for medical documents:
-        // https://fo1.dswd.gov.ph/programs/frontline-services/assistance-to-individuals-in-crisis-situations/
-        preCheck: { documents: ["medical"], maxAgeMonths: 3 },
+        preCheck: { documents: ["medical"] },
       },
       {
         id: "dswd-bill-quote",
@@ -474,6 +473,7 @@ export const PROGRAMS: AssistanceProgram[] = [
         title: "Valid ID of Patient & Representative",
         plainMeaning:
           "Government-issued ID copies of both the patient and the caregiver claiming assistance.",
+        preCheck: { documents: ["id"] },
       },
       {
         id: "dswd-indigency",
@@ -703,6 +703,7 @@ Attached are the Hospital Bill, Medical Certificate, Social Case Study, Patient'
         title: "Photocopy of Valid ID of Relative with 3 Signatures",
         plainMeaning:
           "A photocopy of the caregiver/relative's valid ID with three (3) handwritten signatures signed right beside or below the ID copy.",
+        preCheck: { documents: ["id"] },
       },
     ],
     steps: [
@@ -815,6 +816,7 @@ Attached are the Hospital Bill, Medical Certificate, Social Case Study, Patient'
         title: "Request Letter Addressed to Senator Bong Go",
         plainMeaning:
           "A signed letter requesting medical assistance, with the patient or caregiver's original handwritten signature, home address, and active mobile number.",
+        preCheck: { documents: ["letter"] },
       },
       {
         id: "bg-med-abstract",
@@ -842,6 +844,7 @@ Attached are the Hospital Bill, Medical Certificate, Social Case Study, Patient'
         title: "Patient's ID and Representative's ID",
         plainMeaning:
           "Clear copies of valid government IDs for both the patient and the family representative.",
+        preCheck: { documents: ["id"] },
       },
     ],
     steps: [
@@ -953,6 +956,7 @@ Attached are the Hospital Bill, Medical Certificate, Social Case Study, Patient'
         title: "Photocopy of Valid ID of Relative with 3 Signatures",
         plainMeaning:
           "Photocopy of the representative's valid ID signed three (3) times beside or below the ID image.",
+        preCheck: { documents: ["id"] },
       },
     ],
     steps: [

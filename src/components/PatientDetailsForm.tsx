@@ -298,7 +298,9 @@ export function PatientDetailsForm({
   const [leftFields, setLeftFields] = useState<ReadonlySet<keyof PatientDetails>>(
     new Set()
   );
-  const [triedToUse, setTriedToUse] = useState(false);
+  /** Set once the visitor tries to use the message, so every mistake shows. */
+  const [usedAs, setUsedAs] = useState<"blocked" | "gmail" | null>(null);
+  const triedToUse = usedAs !== null;
 
   const kind = getMessageKind(program);
   const copy = PROGRAM_PAGE_COPY[language];
@@ -347,7 +349,7 @@ export function PatientDetailsForm({
     if (wrongFields.length === 0) {
       return true;
     }
-    setTriedToUse(true);
+    setUsedAs("blocked");
     const input = document.getElementById(`${program.slug}-${wrongFields[0]}`);
     input?.focus({ preventScroll: true });
     input?.scrollIntoView({ block: "center" });
@@ -357,7 +359,7 @@ export function PatientDetailsForm({
   const clearAll = () => {
     clearPatientDetails();
     setLeftFields(new Set());
-    setTriedToUse(false);
+    setUsedAs(null);
     // The button disappears, so keyboard users continue from the first field.
     formRef.current?.querySelector("input")?.focus();
   };
@@ -473,18 +475,38 @@ export function PatientDetailsForm({
 
           <div className="mt-6 flex flex-wrap gap-3">
             {emailAddress && (
-              <a
-                href={`mailto:${emailAddress}?subject=${encodeURIComponent(subjectText)}&body=${encodeURIComponent(bodyText.replaceAll("\n", "\r\n"))}`}
-                onClick={(event) => {
-                  if (!checkBeforeUse()) {
-                    event.preventDefault();
-                  }
-                }}
-                className="inline-flex min-h-12 items-center justify-center rounded-full bg-primary px-5 py-2.5 text-base font-medium text-white transition-colors duration-200 hover:bg-primary-deep"
-              >
-                {copy.openEmail}
-                <span className="sr-only">{copy.addressedTo(emailAddress)}</span>
-              </a>
+              <>
+                {/* Gmail's own compose page, so it works without an email app set up. */}
+                <a
+                  href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(emailAddress)}&su=${encodeURIComponent(subjectText)}&body=${encodeURIComponent(bodyText)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => {
+                    // Always opens: blanks can still be filled in the Gmail draft.
+                    if (wrongFields.length > 0) {
+                      setUsedAs("gmail");
+                    }
+                  }}
+                  className="inline-flex min-h-12 items-center justify-center rounded-full bg-primary px-5 py-2.5 text-base font-medium text-white transition-colors duration-200 hover:bg-primary-deep"
+                >
+                  {copy.openGmail}
+                  <span className="sr-only">
+                    {copy.addressedTo(emailAddress)} {copy.newTab}
+                  </span>
+                </a>
+                <a
+                  href={`mailto:${emailAddress}?subject=${encodeURIComponent(subjectText)}&body=${encodeURIComponent(bodyText.replaceAll("\n", "\r\n"))}`}
+                  onClick={(event) => {
+                    if (!checkBeforeUse()) {
+                      event.preventDefault();
+                    }
+                  }}
+                  className="inline-flex min-h-12 items-center justify-center rounded-full border border-primary bg-white px-5 py-2.5 text-base font-medium text-primary transition-colors duration-200 hover:bg-primary-tint"
+                >
+                  {copy.openEmail}
+                  <span className="sr-only">{copy.addressedTo(emailAddress)}</span>
+                </a>
+              </>
             )}
             {subject && (
               <CopyButton
@@ -500,7 +522,9 @@ export function PatientDetailsForm({
             />
           </div>
           {triedToUse && wrongFields.length > 0 && (
-            <p className="mt-4 text-base font-medium text-ink">{copy.fixFirst}</p>
+            <p className="mt-4 text-base font-medium text-ink">
+              {usedAs === "gmail" ? copy.fixInGmail : copy.fixFirst}
+            </p>
           )}
         </section>
       </div>

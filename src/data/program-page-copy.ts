@@ -37,7 +37,9 @@ interface ProgramPageCopy {
   blanks: (count: number) => string;
   toFix: (count: number) => string;
   fixFirst: string;
+  fixInGmail: string;
   subject: string;
+  openGmail: string;
   openEmail: string;
   addressedTo: (email: string) => string;
   copySubject: string;
@@ -164,8 +166,11 @@ export const PROGRAM_PAGE_COPY: Record<Language, ProgramPageCopy> = {
     blanks: (count) => `${count} ${count === 1 ? "detail" : "details"} still blank`,
     toFix: (count) => `${count} ${count === 1 ? "detail needs" : "details need"} fixing`,
     fixFirst: "Complete the details marked in the form first.",
+    fixInGmail:
+      "Some details are still blank or need fixing. Fill them in the Gmail draft before you send it.",
     subject: "Subject:",
-    openEmail: "Open in email app",
+    openGmail: "Open in Gmail",
+    openEmail: "Use another email app",
     addressedTo: (email) => `, addressed to ${email}`,
     copySubject: "Copy subject",
 
@@ -299,8 +304,11 @@ export const PROGRAM_PAGE_COPY: Record<Language, ProgramPageCopy> = {
     blanks: (count) => `${count} detalye pa ang blangko`,
     toFix: (count) => `${count} detalye ang kailangang itama`,
     fixFirst: "Kumpletuhin muna ang mga detalyeng may marka sa form.",
+    fixInGmail:
+      "May detalye pang blangko o kailangang itama. Ayusin ito sa Gmail draft bago mo ipadala.",
     subject: "Subject:",
-    openEmail: "Buksan sa email app",
+    openGmail: "Buksan sa Gmail",
+    openEmail: "Gumamit ng ibang email app",
     addressedTo: (email) => `, para sa ${email}`,
     copySubject: "Kopyahin ang subject",
 

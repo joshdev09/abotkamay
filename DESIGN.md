@@ -146,10 +146,12 @@ The sections follow the order people need them: check the hospital, prepare the 
    * The whole row is the tap target, with a 28px checkbox. Ticks are saved on the device.
    * "x of y documents ready" is in the display serif, is announced to screen readers, and stays in view beside the list from 768px.
    * Once every document is ready, a button leads to the patient details. "Clear all ticks" appears once something is ticked and returns keyboard focus to the first row.
-   * **Photo pre-check (DocumentPreCheck.tsx):** a "Pre-Check Photo" button on medical certificates and abstracts, hospital bills, and certificates of indigency. It sits under the text, and to the right from 1280px. It never ticks the row.
+   * **Photo pre-check (DocumentPreCheck.tsx):** a "Pre-Check Photo" button on medical certificates and abstracts, hospital bills, certificates of indigency, request letters, and IDs of the patient and representative. It sits under the text, and to the right from 1280px. It never ticks the row.
    * *Private by design:* Tesseract.js reads the photo in the browser, using files copied to `public/ocr` by `scripts/copy-ocr-files.mjs`. Never load them from a CDN, upload the photo, or store its text.
+   * *Reading:* the photo is turned grey and its light evened out first, so shadows and the table behind the page fade away. A photo counts as readable by how many real words it reads clearly, never by an average, because the background adds made-up words.
    * *Result card:* opens below the row. Exactly three statuses, always in words beside the icon: No Issues Detected (`primary`), Needs Manual Review (`sky`), Potential Issue Detected (`ink`). Never green, and always with the note that the office decides.
-   * *Age limits:* set `maxAgeMonths` in `programs.ts` only when the agency publishes a limit, with its link in a comment. Without one, a document older than 3 months needs manual review, never a potential issue.
+   * *Automatic red flags (`document-check.ts`):* shown first, with a dark left rule. Medical documents and certificates of indigency over 90 days old, hospital bills over 30 days old, and IDs past their labeled expiry date. Any photo under 600px wide is low resolution. A request letter over 5 MB is too large to email. Any flag makes the result Potential Issue Detected.
+   * *Guided checks:* three Yes / No questions per document, under "Check these yourself". Yes fills `primary`, No fills `ink` and adds a line on fixing it. Any No makes the result Potential Issue Detected.
    * Its text follows the saved English or Filipino choice (`precheck-copy.ts`).
 3. *Patient details on `paper` (PatientDetailsForm.tsx):* a form on the left and the finished message on the right from 1024px, stacked below that.
    * The message is an email, a Viber message, or a summary for the desk, depending on the office. It updates while the visitor types.
@@ -159,7 +161,8 @@ The sections follow the order people need them: check the hospital, prepare the 
    * Name and relationship fields drop numbers and symbols as they are typed, and say why until the next letter. The birthday calendar stops at today.
    * **Validation (`validate-details.ts`):** every field is required unless marked optional. Your name and relationship are both blank or both filled. Mobile accepts only Philippine numbers (09 or +63).
    * *Errors:* below the field, in both languages, as medium `ink` text with an outline icon and a solid `ink` border. Never red or green, and never color alone. Mistakes that typing can't fix show at once; the rest show when the visitor leaves the field, then clear as soon as it is right.
-   * The copy and email buttons act as submit. They stay enabled, but with mistakes left they show every error and move focus to the first wrong field.
+   * Email offices get **Open in Gmail** (Gmail's compose page in a new tab, filled in) as the main button and **Use another email app** (a mailto link) beside it. Open in Gmail always opens, even with blanks: the form still marks what is missing and a note says to finish it in the draft. A patient applying alone signs the letter with their own name.
+   * The copy buttons and Use another email app act as submit. They stay enabled, but with mistakes left they show every error and move focus to the first wrong field.
    * Messages list one detail per line, with no dashes or bullets. Emails and Viber messages stay in English. The desk summary follows the chosen language.
    * Details stay on the device. They are kept for the visit, carried between programs, and saved only if the visitor ticks "Remember my details on this device". Never send them anywhere.
 4. *Contacts on white:* titled "Where to apply", "Where to go", or "Where to send it", depending on the channel. Rows between hairlines, each with its own copy button. Email and web addresses are also links.
